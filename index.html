@@ -122,9 +122,9 @@ html, body {
   align-items: center;
   gap: 6px;
   padding: 3px 8px;
-  border: 1.5px solid var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border: 1.5px solid rgba(244, 244, 245, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink-sub);
   font-family: var(--font-metric);
   font-size: 10px;
   font-weight: 800;
@@ -134,18 +134,13 @@ html, body {
   flex-shrink: 0;
 }
 .lp-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65);
-  animation: lpPulse 2.1s infinite;
+  background: #A1A1AA;
+  box-shadow: none;
+  animation: none;
   flex-shrink: 0;
-}
-@keyframes lpPulse {
-  0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65); }
-  70% { box-shadow: 0 0 0 6px rgba(249, 115, 22, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
 }
 
 .lp-nav-actions {
@@ -209,7 +204,7 @@ html, body {
   line-height: 1.06;
   color: var(--ink);
 }
-.lp-title .accent { color: var(--accent); }
+.accent { color: var(--accent); }
 
 /* Primary inviting CTA block */
 .lp-cta-row {
@@ -251,12 +246,6 @@ html, body {
 }
 .lp-cta-primary:hover .lp-cta-arrow {
   transform: translateX(4px);
-}
-.lp-cta-meta {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink-muted);
-  letter-spacing: 0.01em;
 }
 
 /* Architectural Framed Video Showcase (no title bar) */
@@ -483,7 +472,7 @@ html, body {
 <header class="lp-topbar">
   <a class="lp-brand" href="./" aria-label="Athletikplaner Pro Startseite">
     <img class="lp-logo-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K" width="34" height="34" alt="" aria-hidden="true">
-    <span class="lp-brand-name">Athletikplaner Pro</span>
+    <span class="lp-brand-name">Athletikplaner <span class="accent">Pro</span></span>
     <span class="lp-brand-short">Athletikplaner</span>
     <span class="lp-beta-tag"><span class="lp-dot" aria-hidden="true"></span>Beta</span>
   </a>
@@ -505,7 +494,6 @@ html, body {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </span>
       </a>
-      <div class="lp-cta-meta">Kostenlos · Keine Anmeldung · 100&nbsp;% lokal im Browser</div>
     </div>
   </section>
 
