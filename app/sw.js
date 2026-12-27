@@ -1,4 +1,4 @@
-/* S&C Trainingsplaner Pro — Offline-First Service Worker (v2.0-beta.1) */
+/* Athletikplaner Pro — Offline-First Service Worker (v2.0-beta.1) */
 const CACHE_NAME = "sc-planer-v2.0-beta.1";
 const PRECACHE_URLS = [
   "./",

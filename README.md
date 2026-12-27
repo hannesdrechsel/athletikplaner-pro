@@ -1,4 +1,4 @@
-# S&C Trainingsplaner Pro (v2.0-beta.1 · Beta)
+# Athletikplaner Pro (v2.0-beta.1 · Beta)
 
 Offline-fähige Web-App (PWA) für Athletik- & S&C-Trainer: Jahresperiodisierung (Makro-/Mesozyklus), Wochenplan (Mo–So), Einheiten-Planung, Load- & Wellness-Monitoring, Leistungsdiagnostik sowie A4 PDF-Exports für Athleten und Head Coach.
 
@@ -16,12 +16,12 @@ Die App lässt sich direkt aus dem Browser ohne App Store installieren und start
 ### macOS & Windows — Google Chrome / Microsoft Edge
 1. Öffne https://hannesdrechsel.github.io/sc-planer-alpha/app/ in Chrome oder Edge.
 2. Klicke rechts in der Adressleiste auf das **Installieren-Symbol** (Monitor mit Pfeil nach unten).
-   - *Alternativ:* Menü **`⋮`** → **Speichern und teilen** (bzw. **Apps**) → **S&C Trainingsplaner Pro installieren**.
+   - *Alternativ:* Menü **`⋮`** → **Speichern und teilen** (bzw. **Apps**) → **Athletikplaner Pro installieren**.
 3. Mit **Installieren** bestätigen — die App erscheint im Dock / Startmenü.
 
 ### macOS & Windows — Vivaldi
 1. Öffne https://hannesdrechsel.github.io/sc-planer-alpha/app/ in Vivaldi.
-2. Mache einen **Rechtsklick auf den offenen Tab** und wähle **„S&C Trainingsplaner Pro installieren…“**.
+2. Mache einen **Rechtsklick auf den offenen Tab** und wähle **„Athletikplaner Pro installieren…“**.
 3. Mit **Installieren** bestätigen.
 
 ### macOS — Safari (macOS Sonoma 14 oder neuer)

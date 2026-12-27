@@ -1,6 +1,6 @@
 {
-  "name": "S&C Trainingsplaner Pro",
-  "short_name": "S&C Planer",
+  "name": "Athletikplaner Pro",
+  "short_name": "Athletikplaner",
   "description": "Offline-First Strength & Conditioning Makro-, Meso- und Mikrozyklus-Planer (Beta · Aktiv in Entwicklung)",
   "start_url": "./",
   "scope": "./",

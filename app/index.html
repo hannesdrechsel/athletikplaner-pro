@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="meta-theme-color" content="#FFFFFF">
-<title>S&amp;C Trainingsplaner Pro</title>
+<title>Athletikplaner Pro</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="S&amp;C Planer">
+<meta name="apple-mobile-web-app-title" content="Athletikplaner">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <script>window.__SC_APP_VERSION__="v2.0-beta.1";window.__SC_IS_ALPHA_PWA__=true;window.__SC_IS_DESKTOP_APP__=false;window.__SC_FEATURES__={"nativeStorage": false, "nativeFileIO": false, "nativePrint": false, "experimental": false};</script>
@@ -591,7 +591,7 @@ html.dark-mode .cmd-dock-chip.is-selected {background: rgba(36, 36, 42, 0.96);co
 <div id="squad-import-modal-backdrop" role="dialog" aria-modal="true" aria-label="Kader aus anderer Saison übernehmen"><div id="squad-import-modal"></div></div>
 <div id="workout-tpl-modal-backdrop" role="dialog" aria-modal="true" aria-label="Favoriten und Einheiten-Vorlagen"><div id="workout-tpl-modal"></div></div>
 <div id="onboarding-modal-backdrop" role="dialog" aria-modal="true" aria-label="Team Einrichtungs-Assistent"><div id="onboarding-modal"></div></div>
-<div id="alpha-welcome-backdrop" role="dialog" aria-modal="true" aria-label="S&amp;C Trainingsplaner Pro — Beta-Hinweise"><div id="alpha-welcome-modal"></div></div>
+<div id="alpha-welcome-backdrop" role="dialog" aria-modal="true" aria-label="Athletikplaner Pro — Beta-Hinweise"><div id="alpha-welcome-modal"></div></div>
 <div id="pwa-update-banner" role="status" aria-live="polite">
   <span>Neue Version verfügbar</span>
   <button type="button" class="btn btn-xs btn-dark" id="btn-pwa-reload">Jetzt aktualisieren</button>
@@ -7424,7 +7424,7 @@ esc((allSnaps.length) + ' Snapshots · SQLite ' + dbKb + (stats.profilesCount ? 
 listHtml +
 '</div>' +
 '<div class="diag-modal-footer" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
-'<div style="font-size:11px;color:var(--ink-muted);max-width:440px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(stats.exportFolder || "") + '">PDF-Export: ' + esc(stats.exportFolder || "~/Documents/S&C_Exports") + '</div>' +
+'<div style="font-size:11px;color:var(--ink-muted);max-width:440px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + esc(stats.exportFolder || "") + '">PDF-Export: ' + esc(stats.exportFolder || "~/Documents/Athletikplaner_Exports") + '</div>' +
 '<div style="display:flex;gap:8px;">' +
 '<button type="button" class="btn btn-sm" id="btn-snap-open-folder">Datenordner öffnen</button>' +
 '<button type="button" class="btn btn-sm btn-dark" id="btn-snap-done">Schließen</button>' +
@@ -8037,7 +8037,7 @@ footerEl.innerHTML =
 '<path d="M14 40 L32 24 L50 40" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
 '<path d="M14 53 L32 37 L50 53" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
 '</svg>' +
-'<span>S&amp;C Planer Pro</span>' +
+'<span>Athletikplaner Pro</span>' +
 '<span class="cmd-rail-dev-badge">BETA</span>' +
 '</button>';
 }
@@ -18583,7 +18583,7 @@ downloadBlobFile(new Blob(["\uFEFF" + rowsW.join("\n")], { type: "text/csv;chars
 return;
 }
 if (t.id === "btn-export-json") {
-downloadBlobFile(new Blob([JSON.stringify(APP_STATE, null, 2)], { type: "application/json" }), "SC_Trainingsplaner_Backup_" + fmtDateISO(new Date()) + ".json");
+downloadBlobFile(new Blob([JSON.stringify(APP_STATE, null, 2)], { type: "application/json" }), "Athletikplaner_Pro_Backup_" + fmtDateISO(new Date()) + ".json");
 try { localStorage.setItem("sc_last_backup_at", String(Date.now())); } catch (eBk) {}
 updateLastBackupLabel();
 showToast("JSON Backup exportiert.", "success");
@@ -19595,7 +19595,7 @@ var box = document.getElementById("alpha-welcome-modal");
 if (!bd || !box) return;
 box.innerHTML =
 '<div class="diag-modal-hdr">' +
-'<div><h3 class="diag-modal-title">S&amp;C Trainingsplaner Pro<span style="display:inline-block;margin-left:8px;padding:1px 6px;font-size:10px;font-weight:800;letter-spacing:0.08em;border:1.5px solid var(--accent);color:var(--accent);vertical-align:middle;">BETA</span></h3><div style="font-size:11.5px;color:var(--ink-muted);">Version ' + esc(APP_VERSION) + ' · Aktiv in Entwicklung · Offline-First Web-App</div></div>' +
+'<div><h3 class="diag-modal-title">Athletikplaner Pro<span style="display:inline-block;margin-left:8px;padding:1px 6px;font-size:10px;font-weight:800;letter-spacing:0.08em;border:1.5px solid var(--accent);color:var(--accent);vertical-align:middle;">BETA</span></h3><div style="font-size:11.5px;color:var(--ink-muted);">Version ' + esc(APP_VERSION) + ' · Aktiv in Entwicklung · Offline-First Web-App</div></div>' +
 '<button type="button" class="btn btn-xs" id="btn-alpha-welcome-close">✕</button>' +
 '</div>' +
 '<div class="diag-modal-body">' +
@@ -20947,7 +20947,7 @@ else if (days === 1) el.textContent = "Letztes Backup: vor 1 Tag";
 else el.textContent = "Letztes Backup: vor " + days + " Tagen";
 }
 /* ============================================================================
-* S&C TRAININGSPLANER PRO v2 — OBSIDIAN NATIVE HTML/CSS CHART ENGINE
+* ATHLETIKPLANER PRO v2 — OBSIDIAN NATIVE HTML/CSS CHART ENGINE
 * Replaces all 8 embedded SVG picture charts with real HTML/CSS components
 * (geometry-only vector overlays for curves & radar polygons; ZERO <text> in SVG).
 * Strictly ES5-compatible, offline, zero external dependencies.
