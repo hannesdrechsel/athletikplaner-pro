@@ -1,48 +1,15 @@
 <!DOCTYPE html>
-<html lang="de" class="dark-mode">
+<html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" id="meta-theme-color" content="#090909">
+<meta name="theme-color" content="#090909">
+<meta name="app-version" content="v2.0-beta.1">
 <title>S&amp;C Trainingsplaner Pro — Trainingsplanung für den Leistungssport</title>
-<meta name="description" content="Makrozyklus, Wochenplan, Load- & Wellness-Monitoring, Diagnostik und A4-Exports — 100 % lokal im Browser. Jetzt in der Beta.">
+<meta name="description" content="Makrozyklus, Wochenplan, Einheiten, Load- & Wellness-Monitoring, Diagnostik und A4-Exports — 100 % lokal im Browser. Jetzt in der Beta.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K">
-<script>
-(function() {
-  try {
-    var saved = localStorage.getItem("sc_planer_v2_theme");
-    var isLight = saved === "light";
-    document.documentElement.classList.toggle("dark-mode", !isLight);
-    var mtc = document.getElementById("meta-theme-color");
-    if (mtc) mtc.setAttribute("content", isLight ? "#F6F8FB" : "#090909");
-  } catch (e) {}
-})();
-</script>
 <style>
 :root {
-  --ink: #0F172A;
-  --ink-sub: #334155;
-  --ink-muted: #64748B;
-  --bg: #FFFFFF;
-  --canvas: #F6F8FB;
-  --surface: #F8FAFC;
-  --border: #1E293B;
-  --border-subtle: rgba(15, 23, 42, 0.14);
-  --accent: #F97316;
-  --accent-hover: #EA580C;
-  --accent-soft: rgba(249, 115, 22, 0.11);
-  --glass: rgba(255, 255, 255, 0.86);
-  --glass-bar: rgba(255, 255, 255, 0.88);
-  --sh-rest: rgba(15, 23, 42, 0.18);
-  --sh-stage: rgba(15, 23, 42, 0.20);
-  --sh-cta: rgba(15, 23, 42, 0.34);
-  --wm-op: 0.045;
-  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  --font-metric: "Avenir Next", "SF Pro Display", -apple-system, sans-serif;
-}
-
-html.dark-mode {
   --ink: #F4F4F5;
   --ink-sub: #D4D4D8;
   --ink-muted: #A1A1AA;
@@ -51,12 +18,17 @@ html.dark-mode {
   --surface: #18181B;
   --border: rgba(244, 244, 245, 0.26);
   --border-subtle: rgba(244, 244, 245, 0.14);
+  --accent: #F97316;
+  --accent-hover: #EA580C;
+  --accent-soft: rgba(249, 115, 22, 0.12);
   --glass: rgba(20, 20, 22, 0.84);
   --glass-bar: rgba(14, 14, 16, 0.86);
   --sh-rest: #000000;
   --sh-stage: rgba(0, 0, 0, 0.72);
   --sh-cta: #000000;
-  --wm-op: 0.05;
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-metric: "Avenir Next", "SF Pro Display", -apple-system, sans-serif;
   color-scheme: dark;
 }
 
@@ -73,18 +45,13 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Full-bleed canvas backdrop + subtle radial Blaze Orange glow + giant chevron watermark */
+/* Full-bleed dark canvas backdrop + subtle radial Blaze Orange glow + giant chevron watermark */
 .lp-bg {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 70% 48% at 50% 42%, rgba(249, 115, 22, 0.12) 0%, transparent 66%),
-    linear-gradient(180deg, #F8FAFC 0%, #EFF3F8 100%);
-}
-html.dark-mode .lp-bg {
   background:
     radial-gradient(ellipse 72% 52% at 50% 44%, rgba(249, 115, 22, 0.16) 0%, transparent 64%),
     linear-gradient(180deg, #0D0D10 0%, #070709 100%);
@@ -93,16 +60,11 @@ html.dark-mode .lp-bg {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 38%, rgba(0,0,0,0.85) 20%, transparent 90%);
   mask-image: radial-gradient(ellipse 80% 75% at 50% 38%, rgba(0,0,0,0.85) 20%, transparent 90%);
-}
-html.dark-mode .lp-bg-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 .lp-bg-wm {
   position: absolute;
@@ -112,7 +74,7 @@ html.dark-mode .lp-bg-grid {
   height: min(92vmin, 820px);
   transform: translate(-50%, -50%);
   color: var(--ink);
-  opacity: var(--wm-op);
+  opacity: 0.05;
 }
 
 /* Sticky frosted topbar */
@@ -139,20 +101,11 @@ html.dark-mode .lp-bg-grid {
   text-decoration: none;
   color: var(--ink);
 }
-.lp-logo-box {
+.lp-logo-img {
+  display: block;
   width: 34px;
   height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #0F172A;
-  color: #F97316;
-  border: 1.5px solid #0F172A;
   flex-shrink: 0;
-}
-html.dark-mode .lp-logo-box {
-  background: #141416;
-  border-color: rgba(249, 115, 22, 0.65);
 }
 .lp-brand-name {
   font-family: var(--font-display);
@@ -163,6 +116,7 @@ html.dark-mode .lp-logo-box {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.lp-brand-short { display: none; }
 .lp-beta-tag {
   display: inline-flex;
   align-items: center;
@@ -201,48 +155,6 @@ html.dark-mode .lp-logo-box {
   flex-shrink: 0;
 }
 
-.lp-theme-btn {
-  height: 36px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--bg);
-  border: 1.5px solid var(--border);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
-}
-.lp-theme-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 2.5px 2.5px 0 var(--sh-rest);
-}
-.lp-switch {
-  width: 30px;
-  height: 16px;
-  border-radius: 999px;
-  background: #CBD5E1;
-  padding: 2px;
-  display: inline-flex;
-  align-items: center;
-  transition: background 0.18s ease;
-}
-html.dark-mode .lp-switch {
-  background: var(--accent);
-}
-.lp-switch-knob {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: #FFFFFF;
-  transition: transform 0.18s ease;
-}
-html.dark-mode .lp-switch-knob {
-  transform: translateX(14px);
-}
-
 .lp-nav-cta {
   height: 36px;
   padding: 0 16px;
@@ -251,7 +163,7 @@ html.dark-mode .lp-switch-knob {
   gap: 7px;
   background: var(--accent);
   color: #FFFFFF;
-  border: 1.5px solid #0F172A;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
   text-decoration: none;
   font-family: var(--font-display);
   font-size: 12.5px;
@@ -259,9 +171,6 @@ html.dark-mode .lp-switch-knob {
   letter-spacing: -0.01em;
   box-shadow: 2.5px 2.5px 0 var(--sh-cta);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-}
-html.dark-mode .lp-nav-cta {
-  border-color: rgba(255, 255, 255, 0.28);
 }
 .lp-nav-cta:hover {
   background: var(--accent-hover);
@@ -275,86 +184,57 @@ html.dark-mode .lp-nav-cta {
   z-index: 1;
   max-width: 1080px;
   margin: 0 auto;
-  padding: 20px 24px 44px;
+  padding: 26px 24px 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* Compact hero so video & primary CTA sit cleanly above the fold at 1440×900 */
+/* Compact hero starting directly with the title */
 .lp-hero {
   text-align: center;
-  max-width: 840px;
-  margin-bottom: 18px;
+  max-width: 880px;
+  margin-bottom: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
-.lp-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border: 1.5px solid var(--border);
-  background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-family: var(--font-metric);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-sub);
-  box-shadow: 3px 3px 0 var(--sh-rest);
-}
-.lp-kicker strong { color: var(--accent); }
 .lp-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(28px, 3.8vw, 44px);
+  font-size: clamp(30px, 4.1vw, 48px);
   font-weight: 800;
   letter-spacing: -0.035em;
-  line-height: 1.07;
+  line-height: 1.06;
   color: var(--ink);
 }
 .lp-title .accent { color: var(--accent); }
-.lp-sub {
-  margin: 0;
-  font-size: clamp(13.5px, 1.25vw, 15.5px);
-  line-height: 1.45;
-  color: var(--ink-sub);
-  max-width: 780px;
-}
 
 /* Primary inviting CTA block */
 .lp-cta-row {
-  margin-top: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 9px;
 }
 .lp-cta-primary {
-  height: 52px;
-  padding: 0 34px;
+  height: 54px;
+  padding: 0 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   background: var(--accent);
   color: #FFFFFF;
-  border: 2px solid #0F172A;
+  border: 2px solid rgba(255, 255, 255, 0.35);
   text-decoration: none;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 800;
   letter-spacing: -0.015em;
   box-shadow: 5px 5px 0 var(--sh-cta);
   transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
-}
-html.dark-mode .lp-cta-primary {
-  border-color: rgba(255, 255, 255, 0.35);
 }
 .lp-cta-primary:hover {
   background: var(--accent-hover);
@@ -379,12 +259,11 @@ html.dark-mode .lp-cta-primary {
   letter-spacing: 0.01em;
 }
 
-/* Architectural Framed Video Showcase (not a bare rectangle) */
+/* Architectural Framed Video Showcase (no title bar) */
 .lp-stage-wrap {
   position: relative;
   width: 100%;
-  max-width: 880px;
-  margin-top: 2px;
+  max-width: 940px;
 }
 .lp-stage-glow {
   position: absolute;
@@ -393,9 +272,6 @@ html.dark-mode .lp-cta-primary {
   filter: blur(36px);
   pointer-events: none;
   z-index: 0;
-}
-html:not(.dark-mode) .lp-stage-glow {
-  background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.18) 0%, transparent 72%);
 }
 
 /* Corner architectural bracket marks */
@@ -421,57 +297,6 @@ html:not(.dark-mode) .lp-stage-glow {
   border: 1.5px solid var(--border);
   box-shadow: 8px 8px 0 var(--sh-stage);
   overflow: hidden;
-}
-.lp-stage-chrome {
-  height: 34px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: #141418;
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
-  color: #D4D4D8;
-  font-family: var(--font-metric);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.lp-chrome-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.lp-chrome-sq {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-.lp-chrome-sq i {
-  display: block;
-  width: 8px;
-  height: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.08);
-}
-.lp-chrome-sq i:first-child {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-.lp-chrome-title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.lp-chrome-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #A1A1AA;
-  flex-shrink: 0;
 }
 
 .lp-video-box {
@@ -570,11 +395,11 @@ html:not(.dark-mode) .lp-stage-glow {
   transition: width 0.12s linear;
 }
 
-/* 3-Column Obsidian Info Strip */
+/* 3-Column Core Feature Highlights */
 .lp-cards {
   width: 100%;
-  max-width: 1020px;
-  margin-top: 30px;
+  max-width: 940px;
+  margin-top: 28px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
@@ -613,40 +438,15 @@ html:not(.dark-mode) .lp-stage-glow {
   color: var(--ink-sub);
 }
 
-/* Minimal footer */
-.lp-footer {
-  width: 100%;
-  max-width: 1020px;
-  margin-top: 30px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-.lp-footer-link {
-  color: var(--accent);
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.lp-footer-link:hover { text-decoration: underline; }
-
 /* Responsive */
 @media (max-width: 820px) {
   .lp-topbar { padding: 0 14px; height: 58px; }
-  .lp-beta-tag { display: none; }
-  .lp-theme-lbl { display: none; }
-  .lp-main { padding: 20px 14px 36px; }
+  .lp-main { padding: 22px 14px 36px; }
   .lp-cards { grid-template-columns: 1fr; margin-top: 22px; }
   .lp-bracket { display: none; }
   .lp-stage { box-shadow: 5px 5px 0 var(--sh-stage); }
   .lp-cta-primary { width: 100%; max-width: 340px; }
 }
-.lp-brand-short { display: none; }
 @media (max-width: 480px) {
   .lp-brand-name { display: none; }
   .lp-brand-short {
@@ -657,9 +457,9 @@ html:not(.dark-mode) .lp-stage-glow {
     letter-spacing: -0.02em;
     white-space: nowrap;
   }
-  .lp-chrome-meta { display: none; }
+  .lp-logo-img { width: 30px; height: 30px; }
+  .lp-beta-tag { padding: 2px 6px; font-size: 9px; gap: 5px; }
   .lp-nav-cta { padding: 0 11px; font-size: 12px; }
-  .lp-footer { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 </style>
 </head>
@@ -675,22 +475,12 @@ html:not(.dark-mode) .lp-stage-glow {
 
 <header class="lp-topbar">
   <a class="lp-brand" href="./" aria-label="S&amp;C Trainingsplaner Pro Startseite">
-    <span class="lp-logo-box" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
-        <path d="M14 27 L32 11 L50 27" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 40 L32 24 L50 40" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 53 L32 37 L50 53" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </span>
+    <img class="lp-logo-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K" width="34" height="34" alt="" aria-hidden="true">
     <span class="lp-brand-name">S&amp;C Trainingsplaner Pro</span>
     <span class="lp-brand-short">S&amp;C Planer</span>
-    <span class="lp-beta-tag"><span class="lp-dot" aria-hidden="true"></span>Beta · In Entwicklung</span>
+    <span class="lp-beta-tag"><span class="lp-dot" aria-hidden="true"></span>Beta</span>
   </a>
   <div class="lp-nav-actions">
-    <button type="button" class="lp-theme-btn" id="btn-lp-theme" role="switch" aria-checked="true" aria-label="Dark Mode umschalten">
-      <span class="lp-theme-lbl">Dark</span>
-      <span class="lp-switch" aria-hidden="true"><span class="lp-switch-knob"></span></span>
-    </button>
     <a class="lp-nav-cta" href="./app/">
       <span>App starten</span>
       <span aria-hidden="true">→</span>
@@ -700,12 +490,7 @@ html:not(.dark-mode) .lp-stage-glow {
 
 <main class="lp-main">
   <section class="lp-hero">
-    <div class="lp-kicker">
-      <span class="lp-dot" aria-hidden="true"></span>
-      <span><strong>Beta</strong> · Aktiv in Entwicklung · v2.0-beta.1</span>
-    </div>
     <h1 class="lp-title">Trainingsplanung für den <span class="accent">Leistungssport.</span></h1>
-    <p class="lp-sub">Makrozyklus, Wochenplan, Monitoring &amp; A4-Exports — 100&nbsp;% lokal im Browser, ohne Account.</p>
     <div class="lp-cta-row">
       <a class="lp-cta-primary" href="./app/" id="btn-hero-launch">
         <span>App jetzt starten</span>
@@ -713,7 +498,7 @@ html:not(.dark-mode) .lp-stage-glow {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </span>
       </a>
-      <div class="lp-cta-meta">Kostenlos testen · Keine Anmeldung · Desktop &amp; iPad</div>
+      <div class="lp-cta-meta">Kostenlos testen · Keine Anmeldung · 100&nbsp;% lokal im Browser</div>
     </div>
   </section>
 
@@ -725,13 +510,6 @@ html:not(.dark-mode) .lp-stage-glow {
     <span class="lp-bracket lp-b-br" aria-hidden="true"></span>
 
     <div class="lp-stage">
-      <div class="lp-stage-chrome">
-        <div class="lp-chrome-left">
-          <span class="lp-chrome-sq" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="lp-chrome-title">S&amp;C Trainingsplaner Pro — Live-Vorschau</span>
-        </div>
-        <span class="lp-chrome-meta">Loop · 1080p</span>
-      </div>
       <div class="lp-video-box">
         <video id="promo-video" autoplay muted loop playsinline preload="metadata" poster="./media/poster.jpg">
           <source src="./media/promo.mp4" type="video/mp4">
@@ -763,28 +541,23 @@ html:not(.dark-mode) .lp-stage-glow {
     </div>
   </section>
 
-  <section class="lp-cards" style="max-width:880px;" aria-label="Hinweise zur Beta-Version">
+  <section class="lp-cards" aria-label="Funktionen im Überblick">
     <div class="lp-card">
-      <span class="lp-card-kicker">01 · Beta · In Entwicklung</span>
-      <h3>Aktiv weiterentwickelt</h3>
-      <p>Die App befindet sich in der Beta-Phase. Neue Funktionen &amp; Verbesserungen erscheinen automatisch im Browser — gelegentliche JSON-Backups werden empfohlen.</p>
+      <span class="lp-card-kicker">01 · Periodisierung &amp; Wochenplan</span>
+      <h3>52 Wochen bis zum Kraftraum</h3>
+      <p>Makrozyklus, Mesozyklen und Drag-&amp;-Drop-Wochenplan mit automatischen Spieltags-Markern (MD-4 bis MD+2) für 20 Ligen.</p>
     </div>
     <div class="lp-card">
-      <span class="lp-card-kicker">02 · Datenschutz</span>
-      <h3>100 % Lokal &amp; Offline</h3>
-      <p>Alle Teams, Kader, Diagnostik-Werte und Pläne bleiben direkt auf deinem Gerät (IndexedDB). Keine Cloud-Übertragung, kein Login.</p>
+      <span class="lp-card-kicker">02 · Einheiten &amp; Bibliothek</span>
+      <h3>Kraftpläne &amp; A4-Aushänge</h3>
+      <p>230+ Übungen mit Varianten, %1RM-/RPE-/VBT-Steuerung und druckfertigen Schwarz-Weiß-A4-Exports für Team &amp; Athlet.</p>
     </div>
     <div class="lp-card">
-      <span class="lp-card-kicker">03 · Nutzung</span>
-      <h3>Direkt oder als App</h3>
-      <p>Sofort im Browser starten oder über das Browser-Menü als eigenständige App ins Dock bzw. auf den Home-Bildschirm installieren.</p>
+      <span class="lp-card-kicker">03 · Monitoring &amp; Diagnostik</span>
+      <h3>Load, Wellness &amp; Z-Scores</h3>
+      <p>sRPE-Belastung, EWMA-ACWR, Hooper-Wellness und Leistungsdiagnostik mit Live-Ampel, Radar-Profil &amp; Head-Coach-Briefing.</p>
     </div>
   </section>
-
-  <footer class="lp-footer" style="max-width:880px;">
-    <span>S&amp;C Trainingsplaner Pro · v2.0-beta.1 · Aktiv in Entwicklung (Beta)</span>
-    <a class="lp-footer-link" href="./app/">App öffnen →</a>
-  </footer>
 </main>
 
 <script>
@@ -798,24 +571,6 @@ html:not(.dark-mode) .lp-stage-glow {
         }
       });
     }).catch(function() {});
-  }
-
-  // Shared Light/Dark Theme toggle (synced with ./app/ via sc_planer_v2_theme)
-  var themeBtn = document.getElementById("btn-lp-theme");
-  function syncThemeUI() {
-    var isDark = document.documentElement.classList.contains("dark-mode");
-    if (themeBtn) themeBtn.setAttribute("aria-checked", isDark ? "true" : "false");
-    var mtc = document.getElementById("meta-theme-color");
-    if (mtc) mtc.setAttribute("content", isDark ? "#090909" : "#F6F8FB");
-  }
-  syncThemeUI();
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function() {
-      var nextDark = !document.documentElement.classList.contains("dark-mode");
-      document.documentElement.classList.toggle("dark-mode", nextDark);
-      try { localStorage.setItem("sc_planer_v2_theme", nextDark ? "dark" : "light"); } catch (e) {}
-      syncThemeUI();
-    });
   }
 
   // Video Showcase Controls
