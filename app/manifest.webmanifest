@@ -1,13 +1,13 @@
 {
-  "name": "S&C Planer Alpha",
+  "name": "S&C Trainingsplaner Pro",
   "short_name": "S&C Planer",
-  "description": "Offline-First Strength & Conditioning Makro-, Meso- und Mikrozyklus-Planer",
+  "description": "Offline-First Strength & Conditioning Makro-, Meso- und Mikrozyklus-Planer (Beta · Aktiv in Entwicklung)",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F8FAFC",
-  "theme_color": "#FFFFFF",
+  "background_color": "#F6F8FB",
+  "theme_color": "#090909",
   "lang": "de",
   "icons": [
     {
