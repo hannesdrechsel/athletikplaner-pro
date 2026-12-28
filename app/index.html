@@ -4435,6 +4435,15 @@ score: score,
 note: chosen.note || ""
 };
 }
+function getWellSessionKey(w) {
+if (!w) return "";
+var dStr = String(w.date || "").trim();
+var tStr = (w.sessionTitle && String(w.sessionTitle).trim()) ? String(w.sessionTitle).trim() : "";
+var sid = w.sessionId ? String(w.sessionId) : "";
+if (dStr && tStr) return "dt:" + dStr + "|" + tStr.toLowerCase();
+if (dStr) return "date:" + dStr;
+return sid ? ("sid:" + sid) : "";
+}
 function groupWellnessLogSessions(wellnessLogs, cfg) {
 var c = cfg || {};
 var redPct = Number(c.readinessRed !== undefined ? c.readinessRed : 60);
@@ -4449,7 +4458,7 @@ if (!w) continue;
 var dStr = String(w.date || "");
 var tStr = (w.sessionTitle && String(w.sessionTitle).trim()) ? String(w.sessionTitle).trim() : "";
 var sid = w.sessionId ? String(w.sessionId) : "";
-var key = sid ? ("sid:" + sid) : (tStr ? ("dt:" + dStr + "|" + tStr) : ("date:" + dStr));
+var key = getWellSessionKey(w);
 var g = byKey[key];
 if (!g) {
 g = {
@@ -4517,12 +4526,13 @@ return list;
 }
 function getLoadSessionKey(l) {
 if (!l) return "";
-var dStr = String(l.date || "");
-var tStr = (l.sessionTitle && String(l.sessionTitle).trim()) ? String(l.sessionTitle).trim() : "";
+var dStr = String(l.date || "").trim();
+var tStr = (l.sessionTitle && String(l.sessionTitle).trim())
+? String(l.sessionTitle).trim()
+: String(l.type || "Team/Sport").trim();
 var sid = l.sessionId ? String(l.sessionId) : "";
-if (sid) return "sid:" + sid;
-if (tStr) return "dt:" + dStr + "|" + tStr;
-return "dt:" + dStr + "|" + String(l.type || "Team/Sport");
+if (dStr && tStr) return "dt:" + dStr + "|" + tStr.toLowerCase();
+return sid ? ("sid:" + sid) : "";
 }
 function groupLoadLogSessions(loadLogs) {
 var logs = Array.isArray(loadLogs) ? loadLogs : [];
@@ -7708,6 +7718,12 @@ note: "",
 savedAt: now
 };
 profile.sessionActuals.push(rec);
+for (var ai0 = 0; ai0 < profile.loadLogs.length; ai0++) {
+var al = profile.loadLogs[ai0];
+if (al && al.source === "companion" && al.sessionKey === sessionKey) {
+al.sessionId = rec.loadSessionId;
+}
+}
 return rec;
 }
 var mergedAtt = Array.isArray(existing.attendance) ? existing.attendance.slice() : [];
@@ -13857,13 +13873,6 @@ if (bd) bd.classList.remove("open");
 var box = document.getElementById("well-modal");
 if (box) box.innerHTML = "";
 syncModalScrollLock();
-}
-function getWellSessionKey(w) {
-if (!w) return "";
-var dStr = String(w.date || "");
-var tStr = (w.sessionTitle && String(w.sessionTitle).trim()) ? String(w.sessionTitle).trim() : "";
-var sid = w.sessionId ? String(w.sessionId) : "";
-return sid ? ("sid:" + sid) : (tStr ? ("dt:" + dStr + "|" + tStr) : ("date:" + dStr));
 }
 function startMonSessionEdit(prof) {
 var wm = UI_STATE.wellModal;
@@ -20429,7 +20438,7 @@ prof.loadLogs = (prof.loadLogs || []).filter(function(x) { return getLoadSession
 } else {
 prof.wellnessLogs = (prof.wellnessLogs || []).filter(function(x) { return getWellSessionKey(x) !== ed.sessionKey; }).concat(newRows);
 }
-wmEd.sessionKey = "sid:" + ed.sessionId;
+wmEd.sessionKey = isDiagEd ? getDiagSessionKey(newRows[0]) : (isLoadEd ? getLoadSessionKey(newRows[0]) : getWellSessionKey(newRows[0]));
 wmEd.mode = "summary";
 wmEd.editDraft = null;
 wmEd.error = "";

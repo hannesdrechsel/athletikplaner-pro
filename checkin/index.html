@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" id="meta-theme-color" content="#FFFFFF">
 <title>Athletikplaner Pro — Athlete Check-In</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K">
@@ -44,7 +44,8 @@ html.dark-mode {
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0; padding: 0;
-  width: 100%; max-width: 100%; overflow-x: hidden;
+  width: 100%; max-width: 100%; overflow-x: hidden; overflow-x: clip;
+  touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
   background: var(--bg); color: var(--ink);
   font-family: var(--font-ui); font-size: 14px; line-height: 1.4;
@@ -52,15 +53,18 @@ html, body {
 }
 .num { font-variant-numeric: tabular-nums; }
 .wrap {
-  width: 100%; max-width: 480px; margin: 0 auto;
-  padding: 10px max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  display: flex; flex-direction: column; gap: 12px;
+  width: 100%; max-width: 100%; margin: 0 auto;
+  padding: 8px max(8px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  display: flex; flex-direction: column; gap: 10px;
+}
+@media (min-width: 768px) {
+  .wrap { max-width: 600px; padding: 16px; gap: 12px; }
 }
 .slab {
   width: 100%; max-width: 100%;
   background: var(--card);
   border: 1.5px solid var(--border);
-  box-shadow: 3px 3px 0 var(--sh);
+  box-shadow: 2px 2px 0 var(--sh);
   border-radius: 0;
 }
 .hdr {
@@ -90,7 +94,7 @@ html, body {
   box-shadow: 2px 2px 0 var(--sh);
 }
 .sess-card-left { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.sess-meta { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.78; }
+.sess-meta { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.78; overflow-wrap: anywhere; word-break: break-word; }
 .sess-title { font-family: var(--font-display); font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sess-badge {
   flex-shrink: 0; padding: 2px 6px; font-size: 10.5px; font-weight: 800;
@@ -102,7 +106,7 @@ html, body {
   border: 1.5px dashed var(--border-subtle); background: var(--surface); text-align: center;
 }
 .team-title {
-  font-family: var(--font-display); font-size: 17px; font-weight: 800;
+  font-family: var(--font-display); font-size: clamp(15px, 4.4vw, 19px); font-weight: 800;
   letter-spacing: -0.02em; line-height: 1.15;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
@@ -119,12 +123,14 @@ html, body {
   padding: 8px 10px; font-size: 11.5px;
   background: var(--warn-bg); color: var(--warn-fg);
   border: 1.5px solid var(--warn-bd);
+  overflow-wrap: anywhere; word-break: break-word;
 }
 .queue-banner {
   padding: 8px 10px; font-size: 11.5px;
   background: var(--surface); color: var(--ink-sub);
   border: 1.5px solid var(--border);
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  overflow-wrap: anywhere; word-break: break-word;
 }
 
 .tabs {
@@ -184,6 +190,7 @@ html, body {
   background: var(--card); color: var(--ink);
   font-size: 14px; font-weight: 700; cursor: pointer;
   display: flex; align-items: center; gap: 8px;
+  overflow-wrap: anywhere; word-break: break-word;
 }
 .roster-item:last-child { border-bottom: none; }
 .roster-item.active { background: var(--accent); color: var(--accent-fg); }
@@ -204,15 +211,15 @@ html, body {
 .btn-grid-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tap-btn {
   min-width: 0; overflow: hidden;
-  min-height: 46px; padding: 6px 4px;
+  min-height: clamp(44px, 12vw, 54px); padding: 6px 4px;
   border: 1.5px solid var(--border); border-radius: 0;
   background: var(--bg); color: var(--ink);
-  font-family: var(--font-display); font-size: 15px; font-weight: 800;
+  font-family: var(--font-display); font-size: clamp(14px, 4vw, 17px); font-weight: 800;
   cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
   line-height: 1.1;
 }
 .tap-btn.sm { min-height: 40px; font-size: 12.5px; }
-.tap-btn span.sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 600; opacity: 0.72; margin-top: 2px; }
+.tap-btn span.sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(9px, 2.5vw, 11px); font-weight: 600; opacity: 0.72; margin-top: 2px; }
 .tap-btn:active { transform: translate(1px, 1px); }
 .tap-btn.active { background: var(--accent); color: var(--accent-fg); box-shadow: 2px 2px 0 var(--sh); }
 .tap-btn.w-active-1 { background: #DC2626; color: #FFFFFF; border-color: #7F1D1D; }
@@ -243,7 +250,7 @@ html, body {
   display: flex; justify-content: space-between; padding: 0 10px;
   font-size: 10px; font-weight: 800; color: var(--ink-sub);
 }
-.body-svg { width: 100%; max-width: 162px; height: auto; display: block; touch-action: manipulation; }
+.body-svg { width: 100%; max-width: min(100%, 200px); height: auto; display: block; touch-action: manipulation; }
 .stick-line { stroke: var(--ink-sub); stroke-width: 3.5; stroke-linecap: square; fill: none; opacity: 0.45; }
 .stick-head { stroke: var(--ink-sub); stroke-width: 3; fill: var(--card); opacity: 0.65; }
 .stick-torso { stroke: var(--ink-sub); stroke-width: 2.2; fill: var(--surface); opacity: 0.6; }
@@ -262,11 +269,11 @@ html, body {
 .pain-tag.sev-2 { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-fg); }
 
 .submit-btn {
-  width: 100%; min-height: 52px; padding: 12px 16px;
+  width: 100%; min-height: clamp(48px, 13vw, 56px); padding: 12px 16px;
   border: 1.5px solid var(--border); border-radius: 0;
   background: var(--accent); color: var(--accent-fg);
-  box-shadow: 3px 3px 0 var(--sh);
-  font-family: var(--font-display); font-size: 15.5px; font-weight: 800;
+  box-shadow: 2px 2px 0 var(--sh);
+  font-family: var(--font-display); font-size: clamp(15px, 4.2vw, 17px); font-weight: 800;
   cursor: pointer; letter-spacing: 0.01em;
 }
 .submit-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
@@ -274,6 +281,7 @@ html, body {
 .err-box {
   padding: 9px 11px; font-size: 12px; font-weight: 700;
   background: var(--bad-bg); border: 1.5px solid var(--bad-bd); color: var(--bad-fg);
+  overflow-wrap: anywhere; word-break: break-word;
 }
 .ok-card {
   padding: 20px 16px; text-align: center; display: flex; flex-direction: column; gap: 10px;
@@ -429,7 +437,7 @@ html, body {
     <div style="font-family:var(--font-display);font-size:18px;font-weight:800;" id="done-title">Gesendet!</div>
     <div style="font-size:13px;color:var(--ink-sub);" id="done-summary"></div>
     <div style="font-size:11px;color:var(--ink-muted);word-break:break-all;" id="done-file"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px;">
       <button type="button" class="tap-btn sm" id="btn-done-other">Andere Ansicht</button>
       <button type="button" class="tap-btn sm active" id="btn-done-new">Fertig</button>
     </div>
