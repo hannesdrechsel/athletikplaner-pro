@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" id="meta-theme-color" content="#FFFFFF">
+<title>Athletikplaner Pro — Athlete Check-In</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K">
+<style>
+:root {
+  --bg: #F6F8FB;
+  --card: #FFFFFF;
+  --surface: #F1F5F9;
+  --ink: #0F172A;
+  --ink-sub: #334155;
+  --ink-muted: #64748B;
+  --border: #1E293B;
+  --border-subtle: #CBD5E1;
+  --accent: #0F172A;
+  --accent-fg: #FFFFFF;
+  --sh: rgba(15, 23, 42, 0.16);
+  --ok-bg: #ECFDF5; --ok-bd: #059669; --ok-fg: #065F46;
+  --warn-bg: #FFFBEB; --warn-bd: #D97706; --warn-fg: #92400E;
+  --bad-bg: #FEF2F2; --bad-bd: #DC2626; --bad-fg: #991B1B;
+  --font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+html.dark-mode {
+  --bg: #090909;
+  --card: #141416;
+  --surface: #1D1D21;
+  --ink: #F4F4F5;
+  --ink-sub: #D4D4D8;
+  --ink-muted: #A1A1AA;
+  --border: rgba(244, 244, 245, 0.24);
+  --border-subtle: rgba(244, 244, 245, 0.14);
+  --accent: #60A5FA;
+  --accent-fg: #0B0D11;
+  --sh: #000000;
+  --ok-bg: rgba(16, 185, 129, 0.16); --ok-bd: #34D399; --ok-fg: #A7F3D0;
+  --warn-bg: rgba(245, 158, 11, 0.16); --warn-bd: #FBBF24; --warn-fg: #FDE68A;
+  --bad-bg: rgba(239, 68, 68, 0.16); --bad-bd: #F87171; --bad-fg: #FECACA;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-ui); font-size: 14px; line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+.num { font-variant-numeric: tabular-nums; }
+.wrap {
+  max-width: 480px; margin: 0 auto;
+  padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.slab {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  box-shadow: 3px 3px 0 var(--sh);
+  border-radius: 0;
+}
+.hdr {
+  padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.team-logo {
+  width: 38px; height: 38px; flex-shrink: 0;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--accent-fg);
+  font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  overflow: hidden;
+}
+.team-logo img { width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; }
+.team-title {
+  font-family: var(--font-display); font-size: 17px; font-weight: 800;
+  letter-spacing: -0.02em; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.team-sub { font-size: 11.5px; color: var(--ink-muted); margin-top: 1px; }
+.icon-btn {
+  height: 36px; min-width: 36px; padding: 0 10px;
+  background: var(--card); color: var(--ink);
+  border: 1.5px solid var(--border); box-shadow: 2px 2px 0 var(--sh);
+  font-size: 12px; font-weight: 800; cursor: pointer; border-radius: 0;
+}
+.icon-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+
+.demo-banner {
+  padding: 8px 10px; font-size: 11.5px;
+  background: var(--warn-bg); color: var(--warn-fg);
+  border: 1.5px solid var(--warn-bd);
+}
+.queue-banner {
+  padding: 8px 10px; font-size: 11.5px;
+  background: var(--surface); color: var(--ink-sub);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; background: var(--surface); border: 1.5px solid var(--border);
+}
+.tab-btn {
+  height: 44px; border: 1.5px solid transparent; border-radius: 0;
+  background: transparent; color: var(--ink-sub);
+  font-family: var(--font-display); font-size: 13.5px; font-weight: 800;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--accent); color: var(--accent-fg); border-color: var(--border);
+}
+
+.sec { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sec-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.pill {
+  padding: 2px 7px; font-size: 11px; font-weight: 800;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+}
+.pill.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+.pill.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+.pill.bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-fg); }
+
+.me-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border: 1.5px solid var(--border); background: var(--surface);
+}
+.me-name { font-weight: 800; font-size: 14.5px; }
+.me-nr {
+  display: inline-block; min-width: 34px; text-align: center;
+  padding: 2px 6px; margin-right: 6px;
+  background: var(--accent); color: var(--accent-fg);
+  font-size: 12px; font-weight: 800;
+}
+.in-txt, .in-num, .in-date {
+  width: 100%; height: 42px; padding: 0 10px;
+  background: var(--bg); color: var(--ink);
+  border: 1.5px solid var(--border); border-radius: 0;
+  font-family: var(--font-ui); font-size: 14px;
+}
+.roster-list {
+  max-height: 220px; overflow-y: auto;
+  border: 1.5px solid var(--border);
+  display: flex; flex-direction: column;
+}
+.roster-item {
+  width: 100%; padding: 11px 12px; text-align: left;
+  border: none; border-bottom: 1px solid var(--border-subtle);
+  background: var(--card); color: var(--ink);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+.roster-item:last-child { border-bottom: none; }
+.roster-item.active { background: var(--accent); color: var(--accent-fg); }
+.roster-nr {
+  min-width: 36px; text-align: center; padding: 2px 5px;
+  font-size: 11.5px; font-weight: 800;
+  border: 1px solid var(--border-subtle); background: var(--surface); color: var(--ink);
+}
+.roster-item.active .roster-nr { background: var(--card); color: var(--ink); border-color: transparent; }
+
+.w-row { display: flex; flex-direction: column; gap: 5px; }
+.w-lbl-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.w-lbl { font-size: 13.5px; font-weight: 800; }
+.w-anc { font-size: 10.5px; color: var(--ink-muted); }
+.btn-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.btn-grid-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.btn-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.btn-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tap-btn {
+  min-height: 46px; padding: 6px 4px;
+  border: 1.5px solid var(--border); border-radius: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-display); font-size: 15px; font-weight: 800;
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.1;
+}
+.tap-btn.sm { min-height: 40px; font-size: 12.5px; }
+.tap-btn span.sub { font-size: 9.5px; font-weight: 600; opacity: 0.72; margin-top: 2px; }
+.tap-btn:active { transform: translate(1px, 1px); }
+.tap-btn.active { background: var(--accent); color: var(--accent-fg); box-shadow: 2px 2px 0 var(--sh); }
+.tap-btn.w-active-1 { background: #DC2626; color: #FFFFFF; border-color: #7F1D1D; }
+.tap-btn.w-active-2 { background: #EA580C; color: #FFFFFF; border-color: #7C2D12; }
+.tap-btn.w-active-3 { background: #D97706; color: #FFFFFF; border-color: #78350F; }
+.tap-btn.w-active-4 { background: #0284C7; color: #FFFFFF; border-color: #0C4A6E; }
+.tap-btn.w-active-5 { background: #059669; color: #FFFFFF; border-color: #064E3B; }
+
+.pain-toggle {
+  width: 100%; padding: 11px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: var(--surface); color: var(--ink);
+  border: 1.5px solid var(--border); border-radius: 0;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.body-stage {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  padding: 10px 6px; border: 1.5px solid var(--border); background: var(--bg);
+}
+.body-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.body-title {
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.body-lr {
+  width: 100%; max-width: 150px;
+  display: flex; justify-content: space-between; padding: 0 10px;
+  font-size: 10px; font-weight: 800; color: var(--ink-sub);
+}
+.body-svg { width: 100%; max-width: 162px; height: auto; display: block; touch-action: manipulation; }
+.stick-line { stroke: var(--ink-sub); stroke-width: 3.5; stroke-linecap: square; fill: none; opacity: 0.45; }
+.stick-head { stroke: var(--ink-sub); stroke-width: 3; fill: var(--card); opacity: 0.65; }
+.stick-torso { stroke: var(--ink-sub); stroke-width: 2.2; fill: var(--surface); opacity: 0.6; }
+.hotspot { cursor: pointer; }
+.hotspot-hit { fill: transparent; }
+.hotspot-dot { fill: var(--card); stroke: var(--ink-muted); stroke-width: 1.8; transition: transform 0.08s ease; }
+.hotspot.sev-1 .hotspot-dot { fill: #F59E0B; stroke: #78350F; stroke-width: 2.2; }
+.hotspot.sev-2 .hotspot-dot { fill: #DC2626; stroke: #7F1D1D; stroke-width: 2.2; }
+.pain-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pain-tag {
+  padding: 4px 8px; font-size: 11.5px; font-weight: 800;
+  border: 1.5px solid var(--border); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.pain-tag.sev-1 { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+.pain-tag.sev-2 { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-fg); }
+
+.submit-btn {
+  width: 100%; min-height: 52px; padding: 12px 16px;
+  border: 1.5px solid var(--border); border-radius: 0;
+  background: var(--accent); color: var(--accent-fg);
+  box-shadow: 3px 3px 0 var(--sh);
+  font-family: var(--font-display); font-size: 15.5px; font-weight: 800;
+  cursor: pointer; letter-spacing: 0.01em;
+}
+.submit-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+.submit-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.err-box {
+  padding: 9px 11px; font-size: 12px; font-weight: 700;
+  background: var(--bad-bg); border: 1.5px solid var(--bad-bd); color: var(--bad-fg);
+}
+.ok-card {
+  padding: 20px 16px; text-align: center; display: flex; flex-direction: column; gap: 10px;
+}
+.ok-check {
+  width: 48px; height: 48px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--ok-bg); border: 2px solid var(--ok-bd); color: var(--ok-fg);
+  font-size: 24px; font-weight: 900;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <header class="slab hdr">
+    <div class="hdr-left">
+      <div class="team-logo" id="hdr-logo">AP</div>
+      <div style="min-width:0;">
+        <div class="team-title" id="hdr-team">Athlete Check-In</div>
+        <div class="team-sub num" id="hdr-date"></div>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="btn-theme" title="Light / Dark Mode">DARK</button>
+  </header>
+
+  <div id="demo-banner" class="demo-banner hidden">
+    <b>Vorschau- / Offline-Modus:</b> Kein Relay-Link aktiv. Beim Absenden wird die eindeutige <code>.json</code>-Datei heruntergeladen.
+  </div>
+  <div id="queue-banner" class="queue-banner hidden">
+    <span id="queue-txt"></span>
+    <button type="button" class="icon-btn" id="btn-retry-queue" style="height:30px;">Senden</button>
+  </div>
+
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="wellness">AM Wellness</button>
+    <button type="button" class="tab-btn" data-tab="srpe">PM sRPE</button>
+  </nav>
+
+  <!-- Main Form Container -->
+  <main id="main-form" style="display:flex;flex-direction:column;gap:12px;">
+
+    <!-- Athlete Picker -->
+    <section class="slab sec">
+      <div class="sec-hdr">
+        <span>Athlet</span>
+        <input type="date" id="in-date" class="in-date num" style="width:auto;height:30px;font-size:12px;padding:0 6px;">
+      </div>
+      <div id="me-bar" class="me-bar hidden">
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <span class="me-nr num" id="me-nr">#</span>
+          <span class="me-name" id="me-name"></span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-change-me" style="height:32px;">Wechseln</button>
+      </div>
+      <div id="picker-box" style="display:flex;flex-direction:column;gap:8px;">
+        <input type="text" id="in-roster-search" class="in-txt" placeholder="Name oder #Nr. suchen...">
+        <div id="roster-list" class="roster-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 1: AM WELLNESS -->
+    <section id="tab-wellness" class="slab sec">
+      <div class="sec-hdr">
+        <span>Morgen-Wellness (1–5)</span>
+        <span class="pill num" id="w-score-pill">— / 25</span>
+      </div>
+      <div id="w-rows" style="display:flex;flex-direction:column;gap:11px;"></div>
+    </section>
+
+    <!-- TAB 2: PM sRPE -->
+    <section id="tab-srpe" class="slab sec hidden">
+      <div class="sec-hdr">
+        <span>Session-Feedback (sRPE)</span>
+        <span class="pill num" id="s-au-pill">— AU</span>
+      </div>
+      <div>
+        <div class="w-lbl" style="margin-bottom:6px;">Einheit</div>
+        <div class="btn-grid-4" id="s-type-grid">
+          <button type="button" class="tap-btn sm active" data-stype="Team/Sport">Team / Eis</button>
+          <button type="button" class="tap-btn sm" data-stype="S&C">Athletik / Gym</button>
+          <button type="button" class="tap-btn sm" data-stype="Spiel">Spiel</button>
+          <button type="button" class="tap-btn sm" data-stype="Zusatz/Reha">Zusatz / Reha</button>
+        </div>
+      </div>
+      <div>
+        <div class="w-lbl-line" style="margin-bottom:6px;">
+          <span class="w-lbl">Dauer (min)</span>
+          <span class="w-anc">Antippen oder eingeben</span>
+        </div>
+        <div class="btn-grid-6" id="s-dur-grid" style="margin-bottom:6px;">
+          <button type="button" class="tap-btn sm" data-dur="30">30'</button>
+          <button type="button" class="tap-btn sm" data-dur="45">45'</button>
+          <button type="button" class="tap-btn sm active" data-dur="60">60'</button>
+          <button type="button" class="tap-btn sm" data-dur="75">75'</button>
+          <button type="button" class="tap-btn sm" data-dur="90">90'</button>
+          <button type="button" class="tap-btn sm" data-dur="120">120'</button>
+        </div>
+        <input type="number" id="in-dur" class="in-num num" min="5" max="480" value="60" inputmode="numeric">
+      </div>
+      <div>
+        <div class="w-lbl-line" style="margin-bottom:6px;">
+          <span class="w-lbl">Anstrengung (sRPE 1–10)</span>
+          <span class="w-anc" id="s-rpe-lbl">1 Sehr leicht ↔ 10 Max</span>
+        </div>
+        <div class="btn-grid-10" id="s-rpe-grid"></div>
+      </div>
+    </section>
+
+    <!-- SHARED: SCHMERZ BODY MAP -->
+    <section class="slab sec">
+      <button type="button" class="pain-toggle" id="btn-toggle-pain">
+        <span>Schmerz / Beschwerden</span>
+        <span class="pill" id="pain-count-pill">Keine</span>
+      </button>
+      <div id="pain-panel" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11.5px;color:var(--ink-muted);">
+          Auf Gelenk/Bereich tippen: <b>1× = Leicht (Gelb)</b> · <b>2× = Stark (Rot)</b> · <b>3× = Aus</b>.
+        </div>
+        <div class="body-stage" id="body-stage">
+          <!-- Front -->
+          <div class="body-col">
+            <div class="body-title">Vorn</div>
+            <div class="body-lr"><span>R</span><span>L</span></div>
+            <svg class="body-svg" viewBox="0 0 140 280" id="svg-front" aria-label="Körper Vorderseite"></svg>
+          </div>
+          <!-- Back -->
+          <div class="body-col">
+            <div class="body-title">Hinten</div>
+            <div class="body-lr"><span>L</span><span>R</span></div>
+            <svg class="body-svg" viewBox="0 0 140 280" id="svg-back" aria-label="Körper Rückseite"></svg>
+          </div>
+        </div>
+        <div id="pain-tags" class="pain-tags"></div>
+      </div>
+    </section>
+
+    <!-- Optional Note -->
+    <section class="slab sec">
+      <label class="w-lbl" for="in-note">Notiz (optional)</label>
+      <input type="text" id="in-note" class="in-txt" maxlength="300" placeholder="Kurzer Hinweis für Coach / Physio...">
+    </section>
+
+    <div id="err-box" class="err-box hidden"></div>
+    <button type="button" class="submit-btn" id="btn-submit">AM Wellness senden</button>
+  </main>
+
+  <!-- Success Screen -->
+  <section id="done-card" class="slab ok-card hidden">
+    <div class="ok-check">✓</div>
+    <div style="font-family:var(--font-display);font-size:18px;font-weight:800;" id="done-title">Gesendet!</div>
+    <div style="font-size:13px;color:var(--ink-sub);" id="done-summary"></div>
+    <div style="font-size:11px;color:var(--ink-muted);word-break:break-all;" id="done-file"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+      <button type="button" class="tap-btn sm" id="btn-done-other">Andere Ansicht</button>
+      <button type="button" class="tap-btn sm active" id="btn-done-new">Fertig</button>
+    </div>
+  </section>
+
+  <div style="text-align:center;font-size:10.5px;color:var(--ink-muted);padding-top:2px;">
+    Athletikplaner Pro · Companion v2.0-beta.1
+  </div>
+</div>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search || "");
+  var apiUrl = String(params.get("api") || "").replace(/\/+$/, "");
+  var teamSlug = String(params.get("team") || "demo").trim().toLowerCase();
+  var teamCode = String(params.get("code") || "").trim();
+  var isDemo = !apiUrl;
+
+  var THEME_KEY = "sc_companion_theme_v1";
+  var ME_KEY = "sc_companion_me:" + teamSlug;
+  var CFG_KEY = "sc_companion_cfg:" + teamSlug;
+  var QUEUE_KEY = "sc_companion_queue_v1";
+
+  var DEMO_ROSTER = [
+    { id: "ATH-01", jerseyNumber: "7",  name: "Tim Wagner",     position: "D" },
+    { id: "ATH-02", jerseyNumber: "10", name: "Jonas Weber",    position: "C" },
+    { id: "ATH-03", jerseyNumber: "19", name: "Lukas Meyer",    position: "LW" },
+    { id: "ATH-04", jerseyNumber: "27", name: "Max Mustermann", position: "G" },
+    { id: "ATH-05", jerseyNumber: "44", name: "Felix Brandt",   position: "RW" }
+  ];
+
+  var WELL_ITEMS = [
+    { key: "sleep",    label: "Schlaf",      lo: "Sehr schlecht", hi: "Sehr gut" },
+    { key: "fatigue",  label: "Müdigkeit",   lo: "Sehr müde",     hi: "Topfit" },
+    { key: "soreness", label: "Muskelkater", lo: "Stark",         hi: "Keiner" },
+    { key: "stress",   label: "Stress",      lo: "Sehr hoch",     hi: "Entspannt" },
+    { key: "mood",     label: "Stimmung",    lo: "Schlecht",      hi: "Sehr gut" }
+  ];
+
+  var RPE_LABELS = {
+    1: "Sehr leicht", 2: "Leicht", 3: "Mäßig", 4: "Etwas schwer", 5: "Schwer",
+    6: "Schwer+", 7: "Sehr schwer", 8: "Sehr schwer+", 9: "Fast maximal", 10: "Maximal"
+  };
+
+  // Stick figure hotspots — Front (athlete's Right on viewer's Left)
+  var FRONT_SPOTS = [
+    { id: "head_neck",    label: "Kopf / Nacken",          x: 70,  y: 34 },
+    { id: "shoulder_r",   label: "Schulter R",             x: 42,  y: 66 },
+    { id: "shoulder_l",   label: "Schulter L",             x: 98,  y: 66 },
+    { id: "chest_core",   label: "Brust / Rumpf",          x: 70,  y: 96 },
+    { id: "elbow_r",      label: "Ellbogen R",             x: 28,  y: 108 },
+    { id: "elbow_l",      label: "Ellbogen L",             x: 112, y: 108 },
+    { id: "wrist_r",      label: "Handgelenk R",           x: 20,  y: 146 },
+    { id: "wrist_l",      label: "Handgelenk L",           x: 120, y: 146 },
+    { id: "hip_groin_r",  label: "Hüfte / Leiste R",       x: 54,  y: 136 },
+    { id: "hip_groin_l",  label: "Hüfte / Leiste L",       x: 86,  y: 136 },
+    { id: "quad_r",       label: "Oberschenkel vorn R",    x: 52,  y: 174 },
+    { id: "quad_l",       label: "Oberschenkel vorn L",    x: 88,  y: 174 },
+    { id: "knee_r",       label: "Knie R",                 x: 50,  y: 206 },
+    { id: "knee_l",       label: "Knie L",                 x: 90,  y: 206 },
+    { id: "shin_r",       label: "Unterschenkel R",        x: 49,  y: 234 },
+    { id: "shin_l",       label: "Unterschenkel L",        x: 91,  y: 234 },
+    { id: "ankle_foot_r", label: "Sprunggelenk / Fuß R",   x: 48,  y: 262 },
+    { id: "ankle_foot_l", label: "Sprunggelenk / Fuß L",   x: 92,  y: 262 }
+  ];
+
+  // Back (athlete's Left on viewer's Left)
+  var BACK_SPOTS = [
+    { id: "upper_back",   label: "Nacken / BWS",           x: 70, y: 74 },
+    { id: "lower_back",   label: "Unterer Rücken (LWS)",   x: 70, y: 118 },
+    { id: "glute_l",      label: "Gesäß / Hüfte L",        x: 54, y: 142 },
+    { id: "glute_r",      label: "Gesäß / Hüfte R",        x: 86, y: 142 },
+    { id: "hamstring_l",  label: "Oberschenkel hinten L",  x: 52, y: 178 },
+    { id: "hamstring_r",  label: "Oberschenkel hinten R",  x: 88, y: 178 },
+    { id: "calf_l",       label: "Wade / Achillessehne L", x: 49, y: 232 },
+    { id: "calf_r",       label: "Wade / Achillessehne R", x: 91, y: 232 }
+  ];
+
+  var ALL_SPOTS_MAP = {};
+  FRONT_SPOTS.concat(BACK_SPOTS).forEach(function(s) { ALL_SPOTS_MAP[s.id] = s.label; });
+
+  var state = {
+    tab: "wellness",
+    date: todayIso(),
+    teamName: isDemo ? "Demo Team" : teamSlug,
+    accentColor: "",
+    logoDataUri: "",
+    roster: isDemo ? DEMO_ROSTER.slice() : [],
+    selectedAthlete: null,
+    changingAthlete: false,
+    rosterQuery: "",
+    wellness: { sleep: 0, fatigue: 0, soreness: 0, stress: 0, mood: 0 },
+    srpe: { sessionType: "Team/Sport", duration: 60, rpe: 0 },
+    painOpen: false,
+    pain: {}, // id -> 1|2
+    note: "",
+    submitting: false
+  };
+
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+  }
+  function fmtDateDE(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return iso;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var days = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    return days[d.getDay()] + ", " + m[3] + "." + m[2] + "." + m[1];
+  }
+  function slugify(input, fb) {
+    var s = String(input || "");
+    if (s.normalize) s = s.normalize("NFC");
+    s = s.toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36);
+    return s || (fb || "item");
+  }
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function relLum(hex) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return 0;
+    var r = parseInt(m[1].slice(0, 2), 16) / 255;
+    var g = parseInt(m[1].slice(2, 4), 16) / 255;
+    var b = parseInt(m[1].slice(4, 6), 16) / 255;
+    var f = function(c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function sortRoster(list) {
+    return list.slice().sort(function(a, b) {
+      var ja = String(a.jerseyNumber || "").trim();
+      var jb = String(b.jerseyNumber || "").trim();
+      var na = parseInt(ja, 10), nb = parseInt(jb, 10);
+      if (ja && jb && !isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+      if (ja && !jb) return -1;
+      if (!ja && jb) return 1;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+  }
+
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle("dark-mode", Boolean(dark));
+    document.getElementById("btn-theme").textContent = dark ? "LIGHT" : "DARK";
+    document.getElementById("meta-theme-color").setAttribute("content", dark ? "#090909" : "#FFFFFF");
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (_e) {}
+    applyAccent();
+  }
+
+  function applyAccent() {
+    var root = document.documentElement;
+    var hex = state.accentColor;
+    if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
+      root.style.setProperty("--accent", hex);
+      root.style.setProperty("--accent-fg", relLum(hex) < 0.42 ? "#FFFFFF" : "#0F172A");
+    } else {
+      root.style.removeProperty("--accent");
+      root.style.removeProperty("--accent-fg");
+    }
+  }
+
+  function renderHeader() {
+    document.getElementById("hdr-team").textContent = state.teamName || "Athlete Check-In";
+    document.getElementById("hdr-date").textContent = fmtDateDE(state.date);
+    var logoEl = document.getElementById("hdr-logo");
+    if (state.logoDataUri) {
+      logoEl.innerHTML = '<img src="' + esc(state.logoDataUri) + '" alt="">';
+    } else {
+      var words = String(state.teamName || "AP").trim().split(/\s+/).filter(Boolean);
+      logoEl.textContent = (words.length >= 2 ? words[0][0] + words[1][0] : String(state.teamName || "AP").slice(0, 2)).toUpperCase();
+    }
+    applyAccent();
+  }
+
+  function renderRoster() {
+    var meBar = document.getElementById("me-bar");
+    var pickerBox = document.getElementById("picker-box");
+    var hasMe = Boolean(state.selectedAthlete && state.selectedAthlete.name);
+    if (hasMe && !state.changingAthlete) {
+      meBar.classList.remove("hidden");
+      pickerBox.classList.add("hidden");
+      var nrEl = document.getElementById("me-nr");
+      var nr = String(state.selectedAthlete.jerseyNumber || "").trim();
+      nrEl.textContent = nr ? ("#" + nr) : "—";
+      document.getElementById("me-name").textContent = state.selectedAthlete.name;
+      return;
+    }
+    meBar.classList.add("hidden");
+    pickerBox.classList.remove("hidden");
+    var q = state.rosterQuery.trim().toLowerCase();
+    var items = sortRoster(state.roster).filter(function(p) {
+      if (!q) return true;
+      var hay = (String(p.name || "") + " " + String(p.jerseyNumber || "") + " #" + String(p.jerseyNumber || "")).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    var listEl = document.getElementById("roster-list");
+    if (!items.length) {
+      listEl.innerHTML = '<div style="padding:14px;font-size:12.5px;color:var(--ink-muted);text-align:center;">Keine Athleten gefunden.</div>';
+      return;
+    }
+    listEl.innerHTML = items.map(function(p) {
+      var isAct = hasMe && state.selectedAthlete.name === p.name;
+      var nr = String(p.jerseyNumber || "").trim();
+      return '<button type="button" class="roster-item' + (isAct ? ' active' : '') + '" data-pick-name="' + esc(p.name) + '">' +
+        '<span class="roster-nr num">' + (nr ? ('#' + esc(nr)) : '—') + '</span>' +
+        '<span>' + esc(p.name) + '</span>' +
+      '</button>';
+    }).join("");
+    listEl.querySelectorAll("[data-pick-name]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var nm = btn.getAttribute("data-pick-name");
+        var hit = state.roster.filter(function(p) { return p.name === nm; })[0];
+        if (!hit) return;
+        state.selectedAthlete = hit;
+        state.changingAthlete = false;
+        try { localStorage.setItem(ME_KEY, JSON.stringify({ id: hit.id || "", name: hit.name, jerseyNumber: hit.jerseyNumber || "" })); } catch (_e) {}
+        renderRoster();
+        clearError();
+      });
+    });
+  }
+
+  function renderWellnessRows() {
+    var box = document.getElementById("w-rows");
+    box.innerHTML = WELL_ITEMS.map(function(it) {
+      var cur = state.wellness[it.key] || 0;
+      var btns = "";
+      for (var v = 1; v <= 5; v++) {
+        var cls = "tap-btn" + (cur === v ? (" w-active-" + v) : "");
+        btns += '<button type="button" class="' + cls + '" data-wk="' + it.key + '" data-wv="' + v + '">' + v + '</button>';
+      }
+      return '<div class="w-row">' +
+        '<div class="w-lbl-line"><span class="w-lbl">' + esc(it.label) + '</span><span class="w-anc">1 ' + esc(it.lo) + ' ↔ 5 ' + esc(it.hi) + '</span></div>' +
+        '<div class="btn-grid-5">' + btns + '</div>' +
+      '</div>';
+    }).join("");
+    box.querySelectorAll("[data-wk]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        state.wellness[btn.getAttribute("data-wk")] = Number(btn.getAttribute("data-wv"));
+        renderWellnessRows();
+        clearError();
+      });
+    });
+    var sum = 0, complete = true;
+    WELL_ITEMS.forEach(function(it) {
+      var v = state.wellness[it.key];
+      if (!v) complete = false;
+      else sum += v;
+    });
+    var pill = document.getElementById("w-score-pill");
+    if (complete) {
+      pill.textContent = sum + " / 25 (" + Math.round((sum / 25) * 100) + "%)";
+      pill.className = "pill num " + (sum < 15 ? "bad" : (sum < 18 ? "warn" : "ok"));
+    } else {
+      pill.textContent = (sum || "—") + " / 25";
+      pill.className = "pill num";
+    }
+  }
+
+  function renderRpeGrid() {
+    var box = document.getElementById("s-rpe-grid");
+    var html = "";
+    for (var v = 1; v <= 10; v++) {
+      html += '<button type="button" class="tap-btn' + (state.srpe.rpe === v ? ' active' : '') + '" data-rpe="' + v + '">' +
+        '<span>' + v + '</span><span class="sub">' + esc(RPE_LABELS[v].split(" ")[0]) + '</span></button>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll("[data-rpe]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        state.srpe.rpe = Number(btn.getAttribute("data-rpe"));
+        renderRpeGrid();
+        clearError();
+      });
+    });
+    var lbl = document.getElementById("s-rpe-lbl");
+    lbl.textContent = state.srpe.rpe ? (state.srpe.rpe + " · " + RPE_LABELS[state.srpe.rpe]) : "1 Sehr leicht ↔ 10 Max";
+    var auPill = document.getElementById("s-au-pill");
+    var dur = Number(state.srpe.duration) || 0;
+    auPill.textContent = (dur > 0 && state.srpe.rpe > 0) ? (Math.round(dur * state.srpe.rpe) + " AU") : "— AU";
+  }
+
+  function stickFigureBaseSvg() {
+    return '' +
+      '<circle class="stick-head" cx="70" cy="30" r="16"/>' +
+      '<line class="stick-line" x1="70" y1="46" x2="70" y2="58"/>' +
+      '<rect class="stick-torso" x="48" y="58" width="44" height="78"/>' +
+      '<line class="stick-line" x1="48" y1="66" x2="28" y2="108"/>' +
+      '<line class="stick-line" x1="28" y1="108" x2="20" y2="146"/>' +
+      '<line class="stick-line" x1="92" y1="66" x2="112" y2="108"/>' +
+      '<line class="stick-line" x1="112" y1="108" x2="120" y2="146"/>' +
+      '<line class="stick-line" x1="56" y1="136" x2="50" y2="206"/>' +
+      '<line class="stick-line" x1="50" y1="206" x2="48" y2="262"/>' +
+      '<line class="stick-line" x1="84" y1="136" x2="90" y2="206"/>' +
+      '<line class="stick-line" x1="90" y1="206" x2="92" y2="262"/>';
+  }
+
+  function renderBodySvg(svgId, spots) {
+    var el = document.getElementById(svgId);
+    var html = stickFigureBaseSvg();
+    spots.forEach(function(s) {
+      var sev = state.pain[s.id] || 0;
+      html += '<g class="hotspot' + (sev ? (' sev-' + sev) : '') + '" data-spot="' + s.id + '" role="button" aria-label="' + esc(s.label) + '">' +
+        '<circle class="hotspot-hit" cx="' + s.x + '" cy="' + s.y + '" r="16"/>' +
+        '<rect class="hotspot-dot" x="' + (s.x - 6) + '" y="' + (s.y - 6) + '" width="12" height="12"/>' +
+      '</g>';
+    });
+    el.innerHTML = html;
+    el.querySelectorAll("[data-spot]").forEach(function(g) {
+      g.addEventListener("click", function() {
+        var id = g.getAttribute("data-spot");
+        var next = ((state.pain[id] || 0) + 1) % 3;
+        if (next === 0) delete state.pain[id];
+        else state.pain[id] = next;
+        renderPainSection();
+      });
+    });
+  }
+
+  function renderPainSection() {
+    var keys = Object.keys(state.pain);
+    var pill = document.getElementById("pain-count-pill");
+    if (!keys.length) {
+      pill.textContent = "Keine";
+      pill.className = "pill";
+    } else {
+      var hasSevere = keys.some(function(k) { return state.pain[k] === 2; });
+      pill.textContent = keys.length + (keys.length === 1 ? " Stelle" : " Stellen");
+      pill.className = "pill " + (hasSevere ? "bad" : "warn");
+    }
+    var panel = document.getElementById("pain-panel");
+    panel.classList.toggle("hidden", !state.painOpen);
+    if (!state.painOpen) return;
+    renderBodySvg("svg-front", FRONT_SPOTS);
+    renderBodySvg("svg-back", BACK_SPOTS);
+    var tagsEl = document.getElementById("pain-tags");
+    tagsEl.innerHTML = keys.map(function(k) {
+      var sev = state.pain[k];
+      return '<button type="button" class="pain-tag sev-' + sev + '" data-rm-spot="' + k + '">' +
+        esc(ALL_SPOTS_MAP[k] || k) + ' · ' + (sev === 2 ? 'Stark' : 'Leicht') + ' ✕</button>';
+    }).join("");
+    tagsEl.querySelectorAll("[data-rm-spot]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        delete state.pain[b.getAttribute("data-rm-spot")];
+        renderPainSection();
+      });
+    });
+  }
+
+  function renderTab() {
+    var isW = state.tab === "wellness";
+    document.getElementById("tab-wellness").classList.toggle("hidden", !isW);
+    document.getElementById("tab-srpe").classList.toggle("hidden", isW);
+    document.querySelectorAll(".tab-btn").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
+    });
+    document.getElementById("btn-submit").textContent = isW ? "AM Wellness senden" : "PM sRPE senden";
+  }
+
+  function showError(msg) {
+    var el = document.getElementById("err-box");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+  function clearError() {
+    document.getElementById("err-box").classList.add("hidden");
+  }
+
+  function buildPayload() {
+    var now = new Date();
+    var hhmmss = p2(now.getHours()) + p2(now.getMinutes()) + p2(now.getSeconds());
+    var rand4 = Math.random().toString(36).slice(2, 6);
+    var aSlug = slugify(state.selectedAthlete.name, "athlete");
+    var tSlug = slugify(teamSlug, "team");
+    var fileName = state.date + "_" + state.tab + "_" + tSlug + "_" + aSlug + "_" + hhmmss + "_" + rand4 + ".json";
+    var painAreas = Object.keys(state.pain).map(function(k) {
+      return { area: k, label: ALL_SPOTS_MAP[k] || k, severity: state.pain[k] };
+    });
+    var payload = {
+      submissionId: "sub_" + now.getTime() + "_" + rand4,
+      fileName: fileName,
+      teamSlug: tSlug,
+      teamCode: teamCode,
+      teamName: state.teamName,
+      kind: state.tab,
+      date: state.date,
+      athleteId: state.selectedAthlete.id || "",
+      athleteName: state.selectedAthlete.name,
+      jerseyNumber: state.selectedAthlete.jerseyNumber || "",
+      painAreas: painAreas,
+      note: String(state.note || "").trim(),
+      submittedAt: now.toISOString()
+    };
+    if (state.tab === "wellness") {
+      payload.sleep = state.wellness.sleep;
+      payload.fatigue = state.wellness.fatigue;
+      payload.soreness = state.wellness.soreness;
+      payload.stress = state.wellness.stress;
+      payload.mood = state.wellness.mood;
+    } else {
+      payload.sessionType = state.srpe.sessionType;
+      payload.sessionTitle = state.srpe.sessionType;
+      payload.duration = Math.max(5, Math.round(Number(state.srpe.duration) || 60));
+      payload.rpe = state.srpe.rpe;
+      payload.au = Math.round(payload.duration * payload.rpe);
+    }
+    return payload;
+  }
+
+  function loadQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]") || []; } catch (_e) { return []; }
+  }
+  function saveQueue(arr) {
+    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); } catch (_e) {}
+    renderQueueBanner();
+  }
+  function renderQueueBanner() {
+    var q = loadQueue();
+    var el = document.getElementById("queue-banner");
+    if (!q.length || isDemo) { el.classList.add("hidden"); return; }
+    el.classList.remove("hidden");
+    document.getElementById("queue-txt").textContent = q.length + " Eintrag in Warteschlange (offline gespeichert)";
+  }
+
+  function flushQueue() {
+    if (isDemo) return;
+    var q = loadQueue();
+    if (!q.length) return;
+    var remaining = [];
+    var tasks = q.map(function(item) {
+      return fetch(apiUrl + "/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item)
+      }).then(function(r) {
+        if (!r.ok) remaining.push(item);
+      }).catch(function() {
+        remaining.push(item);
+      });
+    });
+    Promise.all(tasks).then(function() { saveQueue(remaining); });
+  }
+
+  function downloadJsonFile(fileName, payload) {
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+
+  function showDoneScreen(payload, modeLabel) {
+    document.getElementById("main-form").classList.add("hidden");
+    document.getElementById("done-card").classList.remove("hidden");
+    document.getElementById("done-title").textContent = modeLabel;
+    var sumTxt = payload.kind === "wellness"
+      ? (payload.athleteName + " · Readiness " + (payload.sleep + payload.fatigue + payload.soreness + payload.stress + payload.mood) + "/25")
+      : (payload.athleteName + " · " + payload.sessionType + " · " + payload.duration + "' × RPE " + payload.rpe + " = " + payload.au + " AU");
+    if (payload.painAreas.length) sumTxt += " · " + payload.painAreas.length + " Schmerzstelle(n)";
+    document.getElementById("done-summary").textContent = sumTxt;
+    document.getElementById("done-file").textContent = payload.fileName;
+  }
+
+  function submitForm() {
+    clearError();
+    if (!state.selectedAthlete || !state.selectedAthlete.name) {
+      showError("Bitte zuerst deinen Namen aus der Liste wählen.");
+      return;
+    }
+    if (state.tab === "wellness") {
+      var missing = WELL_ITEMS.some(function(it) { return !state.wellness[it.key]; });
+      if (missing) { showError("Bitte alle 5 Wellness-Werte (1–5) antippen."); return; }
+    } else {
+      if (!state.srpe.rpe) { showError("Bitte deinen sRPE-Wert (1–10) antippen."); return; }
+      if (!(Number(state.srpe.duration) > 0)) { showError("Bitte eine gültige Dauer eingeben."); return; }
+    }
+
+    var payload = buildPayload();
+    if (isDemo) {
+      downloadJsonFile(payload.fileName, payload);
+      showDoneScreen(payload, "JSON gespeichert (Vorschau)");
+      return;
+    }
+
+    var btn = document.getElementById("btn-submit");
+    btn.disabled = true;
+    btn.textContent = "Wird gesendet...";
+    fetch(apiUrl + "/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(res) {
+      return res.json().then(function(data) {
+        if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
+        showDoneScreen(payload, "✓ Erfolgreich gesendet!");
+      });
+    }).catch(function(err) {
+      var msg = String((err && err.message) || err);
+      if (/invalid team code|unknown team/i.test(msg)) {
+        showError("Fehler: " + msg + " — bitte Link beim Coach prüfen.");
+      } else {
+        var q = loadQueue();
+        q.push(payload);
+        saveQueue(q);
+        showDoneScreen(payload, "Offline gespeichert (sendet automatisch)");
+      }
+    }).finally(function() {
+      btn.disabled = false;
+      renderTab();
+    });
+  }
+
+  function loadRemoteConfig() {
+    if (isDemo) {
+      document.getElementById("demo-banner").classList.remove("hidden");
+      return;
+    }
+    try {
+      var cached = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+      if (cached && cached.teamName) {
+        state.teamName = cached.teamName;
+        state.accentColor = cached.accentColor || "";
+        state.logoDataUri = cached.logoDataUri || "";
+        if (Array.isArray(cached.roster)) state.roster = cached.roster;
+        renderHeader();
+        renderRoster();
+      }
+    } catch (_e) {}
+
+    var cfgUrl = apiUrl + "/config/" + encodeURIComponent(teamSlug) + (teamCode ? ("?code=" + encodeURIComponent(teamCode)) : "");
+    fetch(cfgUrl).then(function(res) {
+      return res.json().then(function(data) {
+        if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
+        state.teamName = data.teamName || teamSlug;
+        state.accentColor = data.accentColor || "";
+        state.logoDataUri = data.logoDataUri || "";
+        state.roster = Array.isArray(data.roster) ? data.roster : [];
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(data)); } catch (_e) {}
+        renderHeader();
+        renderRoster();
+      });
+    }).catch(function(err) {
+      if (!state.roster.length) {
+        showError("Team-Daten konnten nicht geladen werden: " + String((err && err.message) || err));
+      }
+    });
+  }
+
+  // Init
+  var savedTheme = "light";
+  try { savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (_e) {}
+  applyTheme(savedTheme === "dark");
+
+  document.getElementById("in-date").value = state.date;
+  document.getElementById("in-date").addEventListener("change", function(e) {
+    if (e.target.value) { state.date = e.target.value; renderHeader(); }
+  });
+  document.getElementById("btn-theme").addEventListener("click", function() {
+    applyTheme(!document.documentElement.classList.contains("dark-mode"));
+  });
+  document.querySelectorAll(".tab-btn").forEach(function(b) {
+    b.addEventListener("click", function() { state.tab = b.getAttribute("data-tab"); renderTab(); clearError(); });
+  });
+  document.getElementById("btn-change-me").addEventListener("click", function() {
+    state.changingAthlete = true; renderRoster();
+  });
+  document.getElementById("in-roster-search").addEventListener("input", function(e) {
+    state.rosterQuery = e.target.value; renderRoster();
+  });
+  document.getElementById("s-type-grid").querySelectorAll("[data-stype]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      state.srpe.sessionType = b.getAttribute("data-stype");
+      document.getElementById("s-type-grid").querySelectorAll("[data-stype]").forEach(function(x) { x.classList.toggle("active", x === b); });
+    });
+  });
+  document.getElementById("s-dur-grid").querySelectorAll("[data-dur]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      state.srpe.duration = Number(b.getAttribute("data-dur"));
+      document.getElementById("in-dur").value = state.srpe.duration;
+      document.getElementById("s-dur-grid").querySelectorAll("[data-dur]").forEach(function(x) { x.classList.toggle("active", x === b); });
+      renderRpeGrid();
+    });
+  });
+  document.getElementById("in-dur").addEventListener("input", function(e) {
+    state.srpe.duration = Number(e.target.value) || 0;
+    document.getElementById("s-dur-grid").querySelectorAll("[data-dur]").forEach(function(x) { x.classList.toggle("active", Number(x.getAttribute("data-dur")) === state.srpe.duration); });
+    renderRpeGrid();
+  });
+  document.getElementById("btn-toggle-pain").addEventListener("click", function() {
+    state.painOpen = !state.painOpen; renderPainSection();
+  });
+  document.getElementById("in-note").addEventListener("input", function(e) { state.note = e.target.value; });
+  document.getElementById("btn-submit").addEventListener("click", submitForm);
+  document.getElementById("btn-retry-queue").addEventListener("click", flushQueue);
+  document.getElementById("btn-done-new").addEventListener("click", function() {
+    state.wellness = { sleep: 0, fatigue: 0, soreness: 0, stress: 0, mood: 0 };
+    state.srpe.rpe = 0;
+    state.pain = {};
+    state.note = "";
+    document.getElementById("in-note").value = "";
+    document.getElementById("done-card").classList.add("hidden");
+    document.getElementById("main-form").classList.remove("hidden");
+    renderWellnessRows(); renderRpeGrid(); renderPainSection();
+  });
+  document.getElementById("btn-done-other").addEventListener("click", function() {
+    state.tab = state.tab === "wellness" ? "srpe" : "wellness";
+    state.note = "";
+    document.getElementById("in-note").value = "";
+    document.getElementById("done-card").classList.add("hidden");
+    document.getElementById("main-form").classList.remove("hidden");
+    renderTab(); renderWellnessRows(); renderRpeGrid(); renderPainSection();
+  });
+
+  try {
+    var meSaved = JSON.parse(localStorage.getItem(ME_KEY) || "null");
+    if (meSaved && meSaved.name) state.selectedAthlete = meSaved;
+  } catch (_e) {}
+
+  renderHeader();
+  renderRoster();
+  renderTab();
+  renderWellnessRows();
+  renderRpeGrid();
+  renderPainSection();
+  renderQueueBanner();
+  loadRemoteConfig();
+  flushQueue();
+  window.addEventListener("online", flushQueue);
+})();
+</script>
+</body>
+</html>
