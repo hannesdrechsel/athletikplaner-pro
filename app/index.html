@@ -7335,6 +7335,7 @@ rpe: rpeVal,
 au: auVal,
 status: status,
 attendance: attendance,
+companionCount: (prev && Number(prev.companionCount) > 0) ? Number(prev.companionCount) : 0,
 syncLoadLogs: syncToLoadLogs !== false,
 note: String(draft.note || "").trim(),
 savedAt: now
@@ -7342,11 +7343,26 @@ savedAt: now
 if (existingIdx >= 0) profile.sessionActuals[existingIdx] = rec;
 else profile.sessionActuals.push(rec);
 if (Array.isArray(profile.loadLogs)) {
+var companionPlayers = {};
+for (var ci = 0; ci < profile.loadLogs.length; ci++) {
+var cl = profile.loadLogs[ci];
+if (cl && cl.source === "companion" && cl.sessionKey === rec.key) {
+if (cl.player) companionPlayers[cl.player] = true;
+if (rec.status !== "cancelled" && rec.actualDuration > 0) {
+cl.duration = rec.actualDuration;
+cl.au = Math.round(rec.actualDuration * (Number(cl.rpe) || 0));
+cl.sessionId = rec.loadSessionId;
+}
+}
+}
 profile.loadLogs = profile.loadLogs.filter(function(l) {
-return !l || l.sessionId !== rec.loadSessionId;
+if (!l) return false;
+if (l.source === "companion") return true;
+return l.sessionId !== rec.loadSessionId;
 });
 if (rec.syncLoadLogs && rec.status !== "cancelled" && rec.actualDuration > 0 && rec.rpe > 0 && rec.attendance.length > 0) {
 for (var ai = 0; ai < rec.attendance.length; ai++) {
+if (companionPlayers[rec.attendance[ai]]) continue;
 profile.loadLogs.push({
 id: "ld_act_" + now + "_" + ai + "_" + rand,
 sessionId: rec.loadSessionId,
@@ -7501,6 +7517,210 @@ if (hits.length === 1) return hits[0];
 }
 return null;
 }
+function collectCompanionSchedule(profile, daysBack, daysAhead) {
+var out = {};
+if (!profile) return out;
+var back = (daysBack === undefined || daysBack === null) ? 7 : Math.max(0, Number(daysBack) || 0);
+var ahead = (daysAhead === undefined || daysAhead === null) ? 21 : Math.max(0, Number(daysAhead) || 0);
+var today = new Date();
+today.setHours(12, 0, 0, 0);
+var winStart = fmtDateISO(addDays(today, -back));
+var winEnd = fmtDateISO(addDays(today, ahead));
+var cal = compute52Weeks(profile);
+if (!cal || !Array.isArray(cal.weeks)) return out;
+for (var w = 0; w < cal.weeks.length; w++) {
+var cw = cal.weeks[w];
+if (!cw || !cw.startDate) continue;
+var wStartIso = fmtDateISO(cw.startDate);
+var wEndIso = fmtDateISO(addDays(cw.startDate, 6));
+if (wEndIso < winStart || wStartIso > winEnd) continue;
+var wkRes = resolveMicrocycleWeek(profile, w);
+if (!wkRes || !Array.isArray(wkRes.days)) continue;
+for (var d = 0; d < wkRes.days.length; d++) {
+var day = wkRes.days[d];
+if (!day || !day.isoDate) continue;
+if (day.isoDate < winStart || day.isoDate > winEnd) continue;
+var items = [];
+var hasGameEv = Array.isArray(day.events) && day.events.some(function(ev) { return ev && isGameEventType(ev.type); });
+var evTitlesNorm = {};
+if (Array.isArray(day.events)) {
+for (var eti = 0; eti < day.events.length; eti++) {
+if (day.events[eti] && day.events[eti].title) {
+evTitlesNorm[String(day.events[eti].title).trim().toLowerCase()] = true;
+}
+}
+}
+var pushIfActive = function(entry) {
+var act = findSessionActual(profile, entry.key);
+if (act && act.status === "cancelled") return;
+if (act && Number(act.actualDuration) > 0) entry.duration = Math.round(Number(act.actualDuration));
+entry.startMin = parseStartTimeMinutes(entry.time);
+items.push(entry);
+};
+var skipLegacyTeamGame = hasGameEv && /^spieltag\b/i.test(String(day.teamContent || "").trim());
+if (!day._teamFromItems && !skipLegacyTeamGame && (day.teamTime || day.teamContent)) {
+pushIfActive({
+key: day.isoDate + "|legacyTeam",
+title: String(day.teamContent || "Team-Training").trim(),
+type: "Team/Sport",
+time: String(day.teamTime || "").trim(),
+duration: estimatePlannedDurationMin(day.teamTime, 60)
+});
+}
+if (!day._scFromItems && (day.scTime || day.scSessionRef || day.scNote)) {
+var scTitle = day.scSummary ? day.scSummary.title : (day.scNote || "Athletik");
+var pScMin = (day.scSummary && day.scSummary.metrics && day.scSummary.metrics.durMin > 0)
+? day.scSummary.metrics.durMin : estimatePlannedDurationMin(day.scTime, 60);
+pushIfActive({
+key: day.isoDate + "|legacySc",
+title: String(scTitle || "Athletik").trim(),
+type: "S&C",
+time: String(day.scTime || "").trim(),
+duration: Math.max(5, Math.round(Number(pScMin) || 60))
+});
+}
+if (Array.isArray(day.events)) {
+for (var ei = 0; ei < day.events.length; ei++) {
+var ev = day.events[ei];
+if (!ev || !isGameEventType(ev.type)) continue;
+var eTime = String(ev.time || day.otherTime || "").trim();
+pushIfActive({
+key: day.isoDate + "|ev:" + ei,
+title: String(ev.title || "Spiel").trim(),
+type: "Spiel",
+time: eTime,
+duration: estimatePlannedDurationMin(eTime, 90)
+});
+}
+}
+if (Array.isArray(day.items)) {
+for (var ci = 0; ci < day.items.length; ci++) {
+var cit = day.items[ci];
+if (!cit || !cit.title) continue;
+var citNorm = String(cit.title).trim().toLowerCase();
+if (evTitlesNorm[citNorm] || (hasGameEv && /^spieltag\b/i.test(citNorm))) continue;
+var isInlineSc = Boolean(cit.sessionData && typeof cit.sessionData === "object");
+var isScItem = Boolean(isInlineSc || cit.scSessionRef || cit.isSc);
+var isSpielItem = Boolean(
+cit.tagId === "spiel" ||
+cit.fromLeague ||
+cit.source === "league"
+);
+var cTime = cit.timeStart ? (cit.timeEnd ? (cit.timeStart + "–" + cit.timeEnd) : cit.timeStart) : (cit.timeEnd || "");
+var durMin = 0;
+if (isInlineSc && typeof computeSingleSessionMetrics === "function") {
+var mIn = computeSingleSessionMetrics(profile, cit.sessionData, 0);
+if (mIn && mIn.durMin > 0) durMin = mIn.durMin;
+} else if (!isInlineSc && cit.scSessionRef) {
+var rs = resolveScSessionSummary(profile, cit.scSessionRef, null);
+if (rs && rs.metrics && rs.metrics.durMin > 0) durMin = rs.metrics.durMin;
+}
+if (!(durMin > 0)) durMin = estimatePlannedDurationMin(cTime, isSpielItem ? 90 : 60);
+pushIfActive({
+key: day.isoDate + "|item:" + cit.id,
+title: String(cit.title).trim(),
+type: isScItem ? "S&C" : (isSpielItem ? "Spiel" : "Team/Sport"),
+time: String(cTime || "").trim(),
+duration: Math.max(5, Math.round(Number(durMin) || (isSpielItem ? 90 : 60)))
+});
+}
+}
+if (items.length) {
+items.sort(function(a, b) { return (a.startMin || 9999) - (b.startMin || 9999); });
+out[day.isoDate] = items.map(function(x) {
+return { key: x.key, title: x.title, type: x.type, time: x.time, duration: x.duration };
+});
+}
+}
+}
+return out;
+}
+function findPlannedSessionForCompanion(profile, dateStr, sessionKey, sessionTitle, sessionType) {
+if (!profile || !dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+var today = new Date();
+today.setHours(12, 0, 0, 0);
+var target = parseISODate(dateStr);
+var diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+var daysBack = diffDays < 0 ? Math.abs(diffDays) + 2 : 0;
+var daysAhead = diffDays > 0 ? diffDays + 2 : 0;
+var sched = collectCompanionSchedule(profile, daysBack, daysAhead);
+var dayItems = sched[dateStr];
+if (!Array.isArray(dayItems) || !dayItems.length) return null;
+var k = String(sessionKey || "").trim();
+if (k) {
+for (var i = 0; i < dayItems.length; i++) {
+if (dayItems[i].key === k) return dayItems[i];
+}
+}
+var normT = String(sessionTitle || "").trim().toLowerCase();
+if (normT) {
+for (var j = 0; j < dayItems.length; j++) {
+if (String(dayItems[j].title || "").trim().toLowerCase() === normT) return dayItems[j];
+}
+}
+var normTy = String(sessionType || "").trim();
+if (normTy) {
+var matches = dayItems.filter(function(it) { return it.type === normTy; });
+if (matches.length === 1) return matches[0];
+}
+return null;
+}
+function syncCompanionSrpeToSessionActual(profile, sessionKey, dateStr, title, sessionType, plannedDur) {
+if (!profile || !sessionKey) return null;
+ensureV2Fields(profile);
+var sumRpe = 0;
+var cnt = 0;
+var seen = {};
+var respondents = [];
+for (var i = 0; i < profile.loadLogs.length; i++) {
+var l = profile.loadLogs[i];
+if (!l || l.source !== "companion" || l.sessionKey !== sessionKey) continue;
+var r = Number(l.rpe) || 0;
+if (r > 0) { sumRpe += r; cnt++; }
+if (l.player && !seen[l.player]) {
+seen[l.player] = true;
+respondents.push(l.player);
+}
+}
+if (!cnt) return null;
+var avgRpe = Math.round((sumRpe / cnt) * 10) / 10;
+var existing = findSessionActual(profile, sessionKey);
+var now = Date.now();
+var pDur = Math.max(0, Math.round(Number(plannedDur) || 60));
+if (!existing) {
+var rand = Math.floor(Math.random() * 10000);
+var rec = {
+id: "act_" + now + "_" + rand,
+loadSessionId: "ls_act_" + now + "_" + rand,
+key: String(sessionKey),
+date: String(dateStr || ""),
+title: String(title || "Einheit").trim(),
+sessionType: String(sessionType || "Team/Sport"),
+plannedDuration: pDur,
+actualDuration: pDur,
+rpe: avgRpe,
+au: Math.round(pDur * avgRpe),
+status: "completed",
+attendance: respondents,
+companionCount: respondents.length,
+syncLoadLogs: false,
+note: "",
+savedAt: now
+};
+profile.sessionActuals.push(rec);
+return rec;
+}
+var mergedAtt = Array.isArray(existing.attendance) ? existing.attendance.slice() : [];
+for (var ri = 0; ri < respondents.length; ri++) {
+if (mergedAtt.indexOf(respondents[ri]) === -1) mergedAtt.push(respondents[ri]);
+}
+existing.attendance = mergedAtt;
+existing.rpe = avgRpe;
+existing.au = existing.status === "cancelled" ? 0 : Math.round((Number(existing.actualDuration) || pDur) * avgRpe);
+existing.companionCount = respondents.length;
+existing.savedAt = now;
+return existing;
+}
 function ingestCompanionSubmission(profile, sub) {
 if (!profile || !sub || typeof sub !== "object") return { ok: false, reason: "invalid" };
 ensureV2Fields(profile);
@@ -7551,14 +7771,37 @@ source: "companion"
 if (exWIdx >= 0) profile.wellnessLogs[exWIdx] = wRec;
 else profile.wellnessLogs.push(wRec);
 } else {
-var dur = Math.max(0, Math.round(Number(sub.duration) || 0));
 var rpe = Math.max(0, Math.min(10, Number(sub.rpe) || 0));
-if (dur <= 0 || rpe <= 0) return { ok: false, reason: "invalid_srpe" };
+if (rpe <= 0) return { ok: false, reason: "invalid_srpe" };
 var lType = String(sub.sessionType || "Team/Sport").trim();
+var lTitle = String(sub.sessionTitle || lType).trim();
+var planned = findPlannedSessionForCompanion(profile, dateStr, sub.sessionKey, lTitle, lType);
+var resolvedKey = String(sub.sessionKey || (planned && planned.key) || "").trim();
+if (planned) {
+if (!sub.sessionTitle && planned.title) lTitle = planned.title;
+if (!sub.sessionType && planned.type) lType = planned.type;
+}
+var existingAct = resolvedKey ? findSessionActual(profile, resolvedKey) : null;
+var dur = (existingAct && existingAct.status !== "cancelled" && Number(existingAct.actualDuration) > 0)
+? Math.round(Number(existingAct.actualDuration))
+: ((planned && Number(planned.duration) > 0)
+? Math.round(Number(planned.duration))
+: ((Number(sub.duration) > 0)
+? Math.round(Number(sub.duration))
+: (lType === "Spiel" ? 90 : 60)));
+var exLIdx = -1;
+for (var li = 0; li < profile.loadLogs.length; li++) {
+var ll = profile.loadLogs[li];
+if (!ll || ll.source !== "companion" || ll.date !== dateStr || ll.player !== pl.name) continue;
+if (resolvedKey ? (ll.sessionKey === resolvedKey) : (ll.sessionTitle === lTitle)) {
+exLIdx = li; break;
+}
+}
 var lRec = {
-id: "ld_cmp_" + savedAt + "_" + Math.floor(Math.random() * 10000),
-sessionId: "ls_cmp_" + dateStr + "_" + slugifyCompanionId(lType, "session"),
-sessionTitle: String(sub.sessionTitle || lType).trim(),
+id: (exLIdx >= 0 && profile.loadLogs[exLIdx].id) ? profile.loadLogs[exLIdx].id : ("ld_cmp_" + savedAt + "_" + Math.floor(Math.random() * 10000)),
+sessionKey: resolvedKey,
+sessionId: (existingAct && existingAct.loadSessionId) ? existingAct.loadSessionId : ("ls_cmp_" + slugifyCompanionId(resolvedKey || (dateStr + "_" + lTitle), "session")),
+sessionTitle: lTitle,
 date: dateStr,
 savedAt: savedAt,
 player: pl.name,
@@ -7570,7 +7813,11 @@ painAreas: painList,
 note: fullNote,
 source: "companion"
 };
-profile.loadLogs.push(lRec);
+if (exLIdx >= 0) profile.loadLogs[exLIdx] = lRec;
+else profile.loadLogs.push(lRec);
+if (resolvedKey) {
+syncCompanionSrpeToSessionActual(profile, resolvedKey, dateStr, lTitle, lType, (planned && planned.duration) ? planned.duration : dur);
+}
 }
 profile.syncedSubmissionIds.push(subId);
 if (profile.syncedSubmissionIds.length > 1000) {
@@ -8414,6 +8661,9 @@ showToast("Speicherfehler (" + saveErrMsg + ") — bitte über Backup → JSON s
 if (!skipRender) renderAll();
 if (!_applyingExternalSync && UI_STATE.splitView && UI_STATE.splitView.open) {
 syncStateToSplitIframe();
+}
+if (!_applyingExternalSync && typeof scheduleCompanionConfigSync === "function") {
+scheduleCompanionConfigSync(getActiveProfile());
 }
 }
 function hydrateFromIndexedDB() {
@@ -12118,10 +12368,12 @@ var act = findSessionActual(prof, actualKey);
 var attrs = 'data-open-actual="1" data-act-key="' + esc(actualKey) + '" data-act-date="' + esc(isoDate) + '" data-act-title="' + esc(title || "Einheit") + '" data-act-type="' + esc(sessType || "S&C") + '" data-act-plan-min="' + esc(String(Math.max(15, Number(plannedMin) || 60))) + '"';
 if (act) {
 var lbl = "";
+var hasCmp = Number(act.companionCount) > 0;
+var rpeTxt = hasCmp ? ("Ø RPE " + act.rpe + " (" + act.companionCount + ")") : ("RPE " + act.rpe);
 if (act.status === "cancelled") lbl = "✕ Ausgefallen";
-else if (act.status === "modified") lbl = "~ " + act.actualDuration + "' · RPE " + act.rpe;
-else if (act.status === "shortened") lbl = "↓ " + act.actualDuration + "' · RPE " + act.rpe;
-else lbl = "✓ " + act.actualDuration + "' · RPE " + act.rpe;
+else if (act.status === "modified") lbl = "~ " + act.actualDuration + "' · " + rpeTxt;
+else if (act.status === "shortened") lbl = "↓ " + act.actualDuration + "' · " + rpeTxt;
+else lbl = "✓ " + act.actualDuration + "' · " + rpeTxt;
 return '<div class="cal-actual-row"><button type="button" class="cal-actual-pill is-' + esc(act.status) + '" ' + attrs + ' title="Ist-Feedback bearbeiten">' + esc(lbl) + '</button></div>';
 }
 return '<div class="cal-actual-row"><button type="button" class="cal-actual-btn" ' + attrs + ' title="Ist-Feedback erfassen">Ist erfassen</button></div>';
@@ -16805,7 +17057,7 @@ box.innerHTML =
 '<span>Auto-Sync beim Öffnen &amp; Fokus der App</span>' +
 '</label>' +
 '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid var(--border-subtle);">' +
-'<button type="button" class="btn btn-sm btn-dark" id="btn-comp-push-team"' + ((cm.busy || !hasApi || !hasSecret) ? ' disabled' : '') + '>1. Team &amp; Kader senden</button>' +
+'<button type="button" class="btn btn-sm btn-dark" id="btn-comp-push-team"' + ((cm.busy || !hasApi || !hasSecret) ? ' disabled' : '') + '>1. Team, Logo &amp; Wochenplan senden</button>' +
 '<button type="button" class="btn btn-sm" id="btn-comp-sync-now"' + ((cm.busy || !hasApi || !hasSecret) ? ' disabled' : '') + '>2. Jetzt synchronisieren</button>' +
 '<button type="button" class="btn btn-sm" id="btn-comp-import-files">JSON-Dateien importieren</button>' +
 '</div>' +
@@ -23757,33 +24009,86 @@ else openIcsImportModal(getActiveProfile(), file.name || "kalender.ics", rawIcs)
 rdr.readAsText(file, "UTF-8");
 });
 var _lastCompanionAutoSyncAt = 0;
-function pushCompanionTeamConfig(prof) {
+var _suppressCompanionConfigAutoPush = false;
+var _companionCfgPushTimer = null;
+function compressLogoForCompanion(dataUri, callback) {
+var uri = String(dataUri || "").trim();
+if (!uri) { callback(""); return; }
+if (uri.length <= 120000) { callback(uri); return; }
+if (typeof Image === "undefined" || typeof document === "undefined") { callback(""); return; }
+var img = new Image();
+img.onload = function() {
+var tryExport = function(maxDim) {
+var w = img.naturalWidth || img.width || maxDim;
+var h = img.naturalHeight || img.height || maxDim;
+var scale = Math.min(1, maxDim / Math.max(w, h));
+var cw = Math.max(1, Math.round(w * scale));
+var ch = Math.max(1, Math.round(h * scale));
+var c = document.createElement("canvas");
+c.width = cw;
+c.height = ch;
+var ctx = c.getContext("2d");
+if (!ctx) return "";
+ctx.clearRect(0, 0, cw, ch);
+ctx.drawImage(img, 0, 0, cw, ch);
+try { return c.toDataURL("image/png"); } catch (_e) { return ""; }
+};
+var out = tryExport(160);
+if (out && out.length > 120000) out = tryExport(128);
+callback((out && out.length <= 240000) ? out : "");
+};
+img.onerror = function() { callback(""); };
+img.src = uri;
+}
+function scheduleCompanionConfigSync(prof) {
+if (_suppressCompanionConfigAutoPush || !prof) return;
+var cfg = ensureCompanionDefaults(prof);
+var api = String(cfg.apiUrl || "").trim();
+var secret = String(cfg.coachSecret || "").trim();
+if (!api || !secret || cfg.autoSync === false) return;
+if (_companionCfgPushTimer) clearTimeout(_companionCfgPushTimer);
+_companionCfgPushTimer = setTimeout(function() {
+_companionCfgPushTimer = null;
+pushCompanionTeamConfig(getActiveProfile(), true);
+}, 4000);
+}
+function pushCompanionTeamConfig(prof, silent) {
+if (!prof) return;
 var cfg = ensureCompanionDefaults(prof);
 var api = String(cfg.apiUrl || "").trim().replace(/\/+$/, "");
 var secret = String(cfg.coachSecret || "").trim();
 if (!api || !secret) {
+if (!silent) {
 UI_STATE.companionModal.error = "Bitte Worker URL und Coach Secret eingeben.";
 renderCompanionModal(prof);
+}
 return;
 }
 var slug = slugifyCompanionId(cfg.teamSlug || (prof.settings && prof.settings.teamName) || prof.label, "team");
 cfg.teamSlug = slug;
 var activeLogo = prof.teamLogo || getLogoForProfile(prof) || "";
 var pal = getPdfBrandPalette(prof, activeLogo);
+var scheduleMap = collectCompanionSchedule(prof, 7, 21);
+var sessionCount = 0;
+Object.keys(scheduleMap).forEach(function(dk) { sessionCount += scheduleMap[dk].length; });
+if (!silent) {
+UI_STATE.companionModal.busy = true;
+UI_STATE.companionModal.error = "";
+UI_STATE.companionModal.statusMsg = "";
+renderCompanionModal(prof);
+}
+compressLogoForCompanion(activeLogo, function(logoDataUri) {
 var payload = {
 teamSlug: slug,
 teamName: (prof.settings && prof.settings.teamName) || prof.label || slug,
 teamCode: cfg.teamCode || "",
 accentColor: (pal && pal.accent) ? pal.accent : "#0F172A",
-logoDataUri: (activeLogo && activeLogo.length <= 85000) ? activeLogo : "",
+logoDataUri: logoDataUri || "",
 roster: (prof.players || []).filter(function(p) { return p && p.name && p.active !== false; }).map(function(p) {
 return { id: p.id || "", name: p.name, jerseyNumber: p.jerseyNumber || "", position: p.position || "" };
-})
+}),
+schedule: scheduleMap
 };
-UI_STATE.companionModal.busy = true;
-UI_STATE.companionModal.error = "";
-UI_STATE.companionModal.statusMsg = "";
-renderCompanionModal(prof);
 fetch(api + "/admin/team/" + encodeURIComponent(slug), {
 method: "PUT",
 headers: { "Content-Type": "application/json", "Authorization": "Bearer " + secret },
@@ -23791,15 +24096,23 @@ body: JSON.stringify(payload)
 }).then(function(res) {
 return res.json().then(function(data) {
 if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
-UI_STATE.companionModal.statusMsg = "Team & Kader (" + data.rosterCount + " Athleten) erfolgreich gesendet.";
-saveState(true);
-showToast("Companion-Kader aktualisiert.", "success");
+if (!silent) {
+UI_STATE.companionModal.statusMsg = "Team, Logo, " + data.rosterCount + " Athleten & " + sessionCount + " geplante Einheiten gesendet.";
+_suppressCompanionConfigAutoPush = true;
+try { saveState(true); } finally { _suppressCompanionConfigAutoPush = false; }
+showToast("Companion-Kader & Wochenplan aktualisiert.", "success");
+}
 });
 }).catch(function(err) {
+if (!silent) {
 UI_STATE.companionModal.error = "Fehler beim Senden: " + String((err && err.message) || err);
+}
 }).finally(function() {
+if (!silent) {
 UI_STATE.companionModal.busy = false;
 if (UI_STATE.companionModal.open) renderCompanionModal(prof);
+}
+});
 });
 }
 function runCompanionAutoSync(prof, silent) {
@@ -23851,10 +24164,12 @@ body: JSON.stringify({ keys: ackKeys })
 }).catch(function() {});
 }
 if (wCnt > 0 || sCnt > 0) {
-saveState();
+_suppressCompanionConfigAutoPush = true;
+try { saveState(); } finally { _suppressCompanionConfigAutoPush = false; }
 showToast("Check-In Sync: " + cfg.lastSyncSummary + (painCnt ? (" · " + painCnt + " Schmerzhinweis(e)") : ""), "success");
 } else if (!silent) {
-saveState(true);
+_suppressCompanionConfigAutoPush = true;
+try { saveState(true); } finally { _suppressCompanionConfigAutoPush = false; }
 }
 if (!silent) {
 UI_STATE.companionModal.statusMsg = (wCnt || sCnt) ? ("Synchronisiert: " + cfg.lastSyncSummary) : "Keine neuen Einträge vorhanden.";

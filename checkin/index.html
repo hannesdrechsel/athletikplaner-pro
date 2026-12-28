@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" id="meta-theme-color" content="#FFFFFF">
 <title>Athletikplaner Pro — Athlete Check-In</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K">
@@ -44,17 +44,20 @@ html.dark-mode {
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0; padding: 0;
+  width: 100%; max-width: 100%; overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
   background: var(--bg); color: var(--ink);
   font-family: var(--font-ui); font-size: 14px; line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
 .num { font-variant-numeric: tabular-nums; }
 .wrap {
-  max-width: 480px; margin: 0 auto;
-  padding: 12px 12px calc(28px + env(safe-area-inset-bottom));
+  width: 100%; max-width: 480px; margin: 0 auto;
+  padding: 10px max(10px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   display: flex; flex-direction: column; gap: 12px;
 }
 .slab {
+  width: 100%; max-width: 100%;
   background: var(--card);
   border: 1.5px solid var(--border);
   box-shadow: 3px 3px 0 var(--sh);
@@ -72,7 +75,32 @@ html, body {
   font-family: var(--font-display); font-weight: 800; font-size: 14px;
   overflow: hidden;
 }
-.team-logo img { width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; }
+.team-logo.has-img { background: transparent; padding: 2px; }
+.team-logo img { width: 100%; height: 100%; object-fit: contain; background: transparent; display: block; }
+.sess-list { display: flex; flex-direction: column; gap: 6px; }
+.sess-card {
+  width: 100%; padding: 10px 12px; text-align: left;
+  border: 1.5px solid var(--border); border-radius: 0;
+  background: var(--bg); color: var(--ink);
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.sess-card:active { transform: translate(1px, 1px); }
+.sess-card.active {
+  background: var(--accent); color: var(--accent-fg);
+  box-shadow: 2px 2px 0 var(--sh);
+}
+.sess-card-left { min-width: 0; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sess-meta { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.78; }
+.sess-title { font-family: var(--font-display); font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sess-badge {
+  flex-shrink: 0; padding: 2px 6px; font-size: 10.5px; font-weight: 800;
+  border: 1px solid var(--border); background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd);
+}
+.sess-card.active .sess-badge { background: var(--card); color: var(--ink); border-color: transparent; }
+.empty-sess {
+  padding: 12px; font-size: 12.5px; color: var(--ink-muted);
+  border: 1.5px dashed var(--border-subtle); background: var(--surface); text-align: center;
+}
 .team-title {
   font-family: var(--font-display); font-size: 17px; font-weight: 800;
   letter-spacing: -0.02em; line-height: 1.15;
@@ -100,7 +128,8 @@ html, body {
 }
 
 .tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  width: 100%; max-width: 100%;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
   padding: 4px; background: var(--surface); border: 1.5px solid var(--border);
 }
 .tab-btn {
@@ -115,7 +144,7 @@ html, body {
 
 .sec { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .sec-hdr {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
   color: var(--ink-muted);
 }
@@ -142,7 +171,7 @@ html, body {
   width: 100%; height: 42px; padding: 0 10px;
   background: var(--bg); color: var(--ink);
   border: 1.5px solid var(--border); border-radius: 0;
-  font-family: var(--font-ui); font-size: 14px;
+  font-family: var(--font-ui); font-size: 16px;
 }
 .roster-list {
   max-height: 220px; overflow-y: auto;
@@ -166,14 +195,15 @@ html, body {
 .roster-item.active .roster-nr { background: var(--card); color: var(--ink); border-color: transparent; }
 
 .w-row { display: flex; flex-direction: column; gap: 5px; }
-.w-lbl-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.w-lbl-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
 .w-lbl { font-size: 13.5px; font-weight: 800; }
 .w-anc { font-size: 10.5px; color: var(--ink-muted); }
-.btn-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.btn-grid-10 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.btn-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.btn-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.btn-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.btn-grid-10 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.btn-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.btn-grid-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tap-btn {
+  min-width: 0; overflow: hidden;
   min-height: 46px; padding: 6px 4px;
   border: 1.5px solid var(--border); border-radius: 0;
   background: var(--bg); color: var(--ink);
@@ -182,7 +212,7 @@ html, body {
   line-height: 1.1;
 }
 .tap-btn.sm { min-height: 40px; font-size: 12.5px; }
-.tap-btn span.sub { font-size: 9.5px; font-weight: 600; opacity: 0.72; margin-top: 2px; }
+.tap-btn span.sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 600; opacity: 0.72; margin-top: 2px; }
 .tap-btn:active { transform: translate(1px, 1px); }
 .tap-btn.active { background: var(--accent); color: var(--accent-fg); box-shadow: 2px 2px 0 var(--sh); }
 .tap-btn.w-active-1 { background: #DC2626; color: #FFFFFF; border-color: #7F1D1D; }
@@ -199,10 +229,11 @@ html, body {
   font-size: 13px; font-weight: 800; cursor: pointer;
 }
 .body-stage {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
   padding: 10px 6px; border: 1.5px solid var(--border); background: var(--bg);
+  overflow: hidden;
 }
-.body-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.body-col { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .body-title {
   font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--ink-muted);
@@ -292,7 +323,7 @@ html, body {
     <section class="slab sec">
       <div class="sec-hdr">
         <span>Athlet</span>
-        <input type="date" id="in-date" class="in-date num" style="width:auto;height:30px;font-size:12px;padding:0 6px;">
+        <input type="date" id="in-date" class="in-date num" style="width:auto;max-width:160px;height:34px;font-size:16px;padding:0 6px;">
       </div>
       <div id="me-bar" class="me-bar hidden">
         <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
@@ -311,7 +342,10 @@ html, body {
     <section id="tab-wellness" class="slab sec">
       <div class="sec-hdr">
         <span>Morgen-Wellness (1–5)</span>
-        <span class="pill num" id="w-score-pill">— / 25</span>
+        <span style="display:flex;align-items:center;gap:6px;">
+          <span class="pill ok hidden" id="w-done-pill">✓ Heute gesendet</span>
+          <span class="pill num" id="w-score-pill">— / 25</span>
+        </span>
       </div>
       <div id="w-rows" style="display:flex;flex-direction:column;gap:11px;"></div>
     </section>
@@ -320,31 +354,27 @@ html, body {
     <section id="tab-srpe" class="slab sec hidden">
       <div class="sec-hdr">
         <span>Session-Feedback (sRPE)</span>
-        <span class="pill num" id="s-au-pill">— AU</span>
+        <span class="pill" id="s-sel-pill">Einheit wählen</span>
       </div>
-      <div>
-        <div class="w-lbl" style="margin-bottom:6px;">Einheit</div>
+      <div id="s-planned-wrap" style="display:flex;flex-direction:column;gap:6px;">
+        <div class="w-lbl">Geplante Einheiten &amp; Spiele</div>
+        <div id="s-planned-list" class="sess-list"></div>
+      </div>
+      <div id="s-empty-box" class="empty-sess hidden">
+        Keine geplanten Einheiten oder Spiele für diesen Tag.
+      </div>
+      <button type="button" class="pain-toggle hidden" id="btn-toggle-extra" style="padding:8px 10px;font-size:12px;">
+        <span>Zusatz- / Individual-Einheit bewerten</span>
+        <span id="extra-toggle-ind">+</span>
+      </button>
+      <div id="s-extra-wrap" class="hidden">
+        <div class="w-lbl" style="margin-bottom:6px;">Einheitentyp</div>
         <div class="btn-grid-4" id="s-type-grid">
-          <button type="button" class="tap-btn sm active" data-stype="Team/Sport">Team / Eis</button>
+          <button type="button" class="tap-btn sm active" data-stype="Zusatz/Reha">Zusatz / Reha</button>
+          <button type="button" class="tap-btn sm" data-stype="Team/Sport">Team / Sport</button>
           <button type="button" class="tap-btn sm" data-stype="S&C">Athletik / Gym</button>
           <button type="button" class="tap-btn sm" data-stype="Spiel">Spiel</button>
-          <button type="button" class="tap-btn sm" data-stype="Zusatz/Reha">Zusatz / Reha</button>
         </div>
-      </div>
-      <div>
-        <div class="w-lbl-line" style="margin-bottom:6px;">
-          <span class="w-lbl">Dauer (min)</span>
-          <span class="w-anc">Antippen oder eingeben</span>
-        </div>
-        <div class="btn-grid-6" id="s-dur-grid" style="margin-bottom:6px;">
-          <button type="button" class="tap-btn sm" data-dur="30">30'</button>
-          <button type="button" class="tap-btn sm" data-dur="45">45'</button>
-          <button type="button" class="tap-btn sm active" data-dur="60">60'</button>
-          <button type="button" class="tap-btn sm" data-dur="75">75'</button>
-          <button type="button" class="tap-btn sm" data-dur="90">90'</button>
-          <button type="button" class="tap-btn sm" data-dur="120">120'</button>
-        </div>
-        <input type="number" id="in-dur" class="in-num num" min="5" max="480" value="60" inputmode="numeric">
       </div>
       <div>
         <div class="w-lbl-line" style="margin-bottom:6px;">
@@ -488,16 +518,87 @@ html, body {
     accentColor: "",
     logoDataUri: "",
     roster: isDemo ? DEMO_ROSTER.slice() : [],
+    schedule: isDemo ? (function() {
+      var td = todayIso();
+      var m = {};
+      m[td] = [
+        { key: td + "|demo_sc", title: "Kraft Unterkörper A", type: "S&C", time: "09:30–10:30", duration: 60 },
+        { key: td + "|demo_team", title: "Team-Training / Taktik", type: "Team/Sport", time: "14:00–15:15", duration: 75 }
+      ];
+      return m;
+    })() : {},
     selectedAthlete: null,
     changingAthlete: false,
     rosterQuery: "",
     wellness: { sleep: 0, fatigue: 0, soreness: 0, stress: 0, mood: 0 },
-    srpe: { sessionType: "Team/Sport", duration: 60, rpe: 0 },
+    srpe: { sessionKey: "", sessionTitle: "", sessionType: "Team/Sport", rpe: 0, extraOpen: false, manualMode: false },
     painOpen: false,
     pain: {}, // id -> 1|2
     note: "",
     submitting: false
   };
+
+  function doneKeyForDate(dateIso) {
+    return "sc_companion_done:" + teamSlug + ":" + (dateIso || state.date);
+  }
+  function loadDoneMap(dateIso) {
+    try { return JSON.parse(localStorage.getItem(doneKeyForDate(dateIso)) || "{}") || {}; } catch (_e) { return {}; }
+  }
+  function markDone(dateIso, itemKey, value) {
+    if (!state.selectedAthlete || !state.selectedAthlete.name) return;
+    var athKey = slugify(state.selectedAthlete.id || state.selectedAthlete.name, "ath");
+    var map = loadDoneMap(dateIso);
+    if (!map[athKey]) map[athKey] = {};
+    map[athKey][itemKey] = value;
+    try { localStorage.setItem(doneKeyForDate(dateIso), JSON.stringify(map)); } catch (_e) {}
+  }
+  function getDoneForAthlete(dateIso) {
+    if (!state.selectedAthlete || !state.selectedAthlete.name) return {};
+    var athKey = slugify(state.selectedAthlete.id || state.selectedAthlete.name, "ath");
+    var map = loadDoneMap(dateIso);
+    return map[athKey] || {};
+  }
+  function getDaySessions(dateIso) {
+    var d = dateIso || state.date;
+    var arr = state.schedule && state.schedule[d];
+    return Array.isArray(arr) ? arr : [];
+  }
+  function getSelectedSession() {
+    if (state.srpe.manualMode || !state.srpe.sessionKey) return null;
+    var arr = getDaySessions(state.date);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].key === state.srpe.sessionKey) return arr[i];
+    }
+    return null;
+  }
+  function ensureDefaultSessionSelection() {
+    var arr = getDaySessions(state.date);
+    if (!arr.length) {
+      state.srpe.sessionKey = "";
+      state.srpe.sessionTitle = state.srpe.sessionType || "Zusatz/Reha";
+      if (!state.srpe.manualMode) state.srpe.extraOpen = false;
+      return;
+    }
+    if (state.srpe.manualMode) return;
+    var stillValid = arr.some(function(it) { return it.key === state.srpe.sessionKey; });
+    if (stillValid) return;
+    var done = getDoneForAthlete(state.date);
+    var pick = null;
+    for (var i = 0; i < arr.length; i++) {
+      if (!done[arr[i].key]) { pick = arr[i]; break; }
+    }
+    if (!pick) pick = arr[0];
+    state.srpe.sessionKey = pick.key;
+    state.srpe.sessionTitle = pick.title;
+    state.srpe.sessionType = pick.type || "Team/Sport";
+    state.srpe.extraOpen = false;
+  }
+  function typeBadgeLabel(t) {
+    if (t === "S&C") return "Athletik";
+    if (t === "Spiel") return "Spiel";
+    if (t === "Zusatz/Reha") return "Zusatz";
+    return "Team";
+  }
 
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   function todayIso() {
@@ -569,8 +670,10 @@ html, body {
     document.getElementById("hdr-date").textContent = fmtDateDE(state.date);
     var logoEl = document.getElementById("hdr-logo");
     if (state.logoDataUri) {
+      logoEl.classList.add("has-img");
       logoEl.innerHTML = '<img src="' + esc(state.logoDataUri) + '" alt="">';
     } else {
+      logoEl.classList.remove("has-img");
       var words = String(state.teamName || "AP").trim().split(/\s+/).filter(Boolean);
       logoEl.textContent = (words.length >= 2 ? words[0][0] + words[1][0] : String(state.teamName || "AP").slice(0, 2)).toUpperCase();
     }
@@ -620,6 +723,11 @@ html, body {
         state.changingAthlete = false;
         try { localStorage.setItem(ME_KEY, JSON.stringify({ id: hit.id || "", name: hit.name, jerseyNumber: hit.jerseyNumber || "" })); } catch (_e) {}
         renderRoster();
+        state.srpe.manualMode = false;
+        state.srpe.sessionKey = "";
+        ensureDefaultSessionSelection();
+        renderWellnessRows();
+        renderPlannedSessions();
         clearError();
       });
     });
@@ -652,6 +760,11 @@ html, body {
       if (!v) complete = false;
       else sum += v;
     });
+    var wDoneEl = document.getElementById("w-done-pill");
+    if (wDoneEl) {
+      var doneW = getDoneForAthlete(state.date);
+      wDoneEl.classList.toggle("hidden", !doneW.wellness);
+    }
     var pill = document.getElementById("w-score-pill");
     if (complete) {
       pill.textContent = sum + " / 25 (" + Math.round((sum / 25) * 100) + "%)";
@@ -659,6 +772,75 @@ html, body {
     } else {
       pill.textContent = (sum || "—") + " / 25";
       pill.className = "pill num";
+    }
+  }
+
+  function renderPlannedSessions() {
+    ensureDefaultSessionSelection();
+    var arr = getDaySessions(state.date);
+    var done = getDoneForAthlete(state.date);
+    var plannedWrap = document.getElementById("s-planned-wrap");
+    var listEl = document.getElementById("s-planned-list");
+    var emptyBox = document.getElementById("s-empty-box");
+    var extraToggle = document.getElementById("btn-toggle-extra");
+    var extraWrap = document.getElementById("s-extra-wrap");
+    var extraInd = document.getElementById("extra-toggle-ind");
+    var selPill = document.getElementById("s-sel-pill");
+
+    if (arr.length) {
+      plannedWrap.classList.remove("hidden");
+      emptyBox.classList.add("hidden");
+      extraToggle.classList.remove("hidden");
+      listEl.innerHTML = arr.map(function(it) {
+        var isAct = !state.srpe.manualMode && state.srpe.sessionKey === it.key;
+        var ratedVal = done[it.key];
+        var metaParts = [typeBadgeLabel(it.type)];
+        if (it.time) metaParts.push(it.time);
+        return '<button type="button" class="sess-card' + (isAct ? ' active' : '') + '" data-pick-sess="' + esc(it.key) + '">' +
+          '<div class="sess-card-left">' +
+            '<div class="sess-meta">' + esc(metaParts.join(" · ")) + '</div>' +
+            '<div class="sess-title">' + esc(it.title) + '</div>' +
+          '</div>' +
+          (ratedVal ? ('<span class="sess-badge num">✓ RPE ' + esc(ratedVal) + '</span>') : '') +
+        '</button>';
+      }).join("");
+      listEl.querySelectorAll("[data-pick-sess]").forEach(function(b) {
+        b.addEventListener("click", function() {
+          var key = b.getAttribute("data-pick-sess");
+          var hit = arr.filter(function(x) { return x.key === key; })[0];
+          if (!hit) return;
+          state.srpe.manualMode = false;
+          state.srpe.extraOpen = false;
+          state.srpe.sessionKey = hit.key;
+          state.srpe.sessionTitle = hit.title;
+          state.srpe.sessionType = hit.type || "Team/Sport";
+          renderPlannedSessions();
+          renderRpeGrid();
+          clearError();
+        });
+      });
+    } else {
+      plannedWrap.classList.add("hidden");
+      emptyBox.classList.remove("hidden");
+      extraToggle.classList.remove("hidden");
+    }
+
+    var showExtra = Boolean(state.srpe.extraOpen || state.srpe.manualMode);
+    extraWrap.classList.toggle("hidden", !showExtra);
+    if (extraInd) extraInd.textContent = showExtra ? "−" : "+";
+
+    var selObj = getSelectedSession();
+    if (selPill) {
+      if (selObj) {
+        selPill.textContent = typeBadgeLabel(selObj.type);
+        selPill.className = "pill ok";
+      } else if (state.srpe.manualMode) {
+        selPill.textContent = state.srpe.sessionType || "Zusatz";
+        selPill.className = "pill warn";
+      } else {
+        selPill.textContent = arr.length ? "Einheit wählen" : "Kein Plan";
+        selPill.className = "pill";
+      }
     }
   }
 
@@ -679,9 +861,6 @@ html, body {
     });
     var lbl = document.getElementById("s-rpe-lbl");
     lbl.textContent = state.srpe.rpe ? (state.srpe.rpe + " · " + RPE_LABELS[state.srpe.rpe]) : "1 Sehr leicht ↔ 10 Max";
-    var auPill = document.getElementById("s-au-pill");
-    var dur = Number(state.srpe.duration) || 0;
-    auPill.textContent = (dur > 0 && state.srpe.rpe > 0) ? (Math.round(dur * state.srpe.rpe) + " AU") : "— AU";
   }
 
   function stickFigureBaseSvg() {
@@ -802,11 +981,12 @@ html, body {
       payload.stress = state.wellness.stress;
       payload.mood = state.wellness.mood;
     } else {
-      payload.sessionType = state.srpe.sessionType;
-      payload.sessionTitle = state.srpe.sessionType;
-      payload.duration = Math.max(5, Math.round(Number(state.srpe.duration) || 60));
+      var selSess = getSelectedSession();
+      payload.sessionKey = selSess ? selSess.key : "";
+      payload.sessionType = selSess ? (selSess.type || "Team/Sport") : (state.srpe.sessionType || "Zusatz/Reha");
+      payload.sessionTitle = selSess ? selSess.title : (state.srpe.sessionType || "Zusatz/Reha");
+      payload.duration = (selSess && Number(selSess.duration) > 0) ? Math.round(Number(selSess.duration)) : 0;
       payload.rpe = state.srpe.rpe;
-      payload.au = Math.round(payload.duration * payload.rpe);
     }
     return payload;
   }
@@ -856,12 +1036,13 @@ html, body {
   }
 
   function showDoneScreen(payload, modeLabel) {
+    markDone(payload.date, payload.kind === "wellness" ? "wellness" : (payload.sessionKey || payload.sessionTitle), payload.kind === "wellness" ? true : payload.rpe);
     document.getElementById("main-form").classList.add("hidden");
     document.getElementById("done-card").classList.remove("hidden");
     document.getElementById("done-title").textContent = modeLabel;
     var sumTxt = payload.kind === "wellness"
       ? (payload.athleteName + " · Readiness " + (payload.sleep + payload.fatigue + payload.soreness + payload.stress + payload.mood) + "/25")
-      : (payload.athleteName + " · " + payload.sessionType + " · " + payload.duration + "' × RPE " + payload.rpe + " = " + payload.au + " AU");
+      : (payload.athleteName + " · " + payload.sessionTitle + " · RPE " + payload.rpe);
     if (payload.painAreas.length) sumTxt += " · " + payload.painAreas.length + " Schmerzstelle(n)";
     document.getElementById("done-summary").textContent = sumTxt;
     document.getElementById("done-file").textContent = payload.fileName;
@@ -877,8 +1058,12 @@ html, body {
       var missing = WELL_ITEMS.some(function(it) { return !state.wellness[it.key]; });
       if (missing) { showError("Bitte alle 5 Wellness-Werte (1–5) antippen."); return; }
     } else {
+      var selCheck = getSelectedSession();
+      if (!selCheck && !state.srpe.manualMode) {
+        showError("Bitte eine geplante Einheit oder eine Zusatz-Einheit auswählen.");
+        return;
+      }
       if (!state.srpe.rpe) { showError("Bitte deinen sRPE-Wert (1–10) antippen."); return; }
-      if (!(Number(state.srpe.duration) > 0)) { showError("Bitte eine gültige Dauer eingeben."); return; }
     }
 
     var payload = buildPayload();
@@ -928,8 +1113,10 @@ html, body {
         state.accentColor = cached.accentColor || "";
         state.logoDataUri = cached.logoDataUri || "";
         if (Array.isArray(cached.roster)) state.roster = cached.roster;
+        if (cached.schedule && typeof cached.schedule === "object") state.schedule = cached.schedule;
         renderHeader();
         renderRoster();
+        renderPlannedSessions();
       }
     } catch (_e) {}
 
@@ -941,9 +1128,11 @@ html, body {
         state.accentColor = data.accentColor || "";
         state.logoDataUri = data.logoDataUri || "";
         state.roster = Array.isArray(data.roster) ? data.roster : [];
+        state.schedule = (data.schedule && typeof data.schedule === "object") ? data.schedule : {};
         try { localStorage.setItem(CFG_KEY, JSON.stringify(data)); } catch (_e) {}
         renderHeader();
         renderRoster();
+        renderPlannedSessions();
       });
     }).catch(function(err) {
       if (!state.roster.length) {
@@ -959,13 +1148,21 @@ html, body {
 
   document.getElementById("in-date").value = state.date;
   document.getElementById("in-date").addEventListener("change", function(e) {
-    if (e.target.value) { state.date = e.target.value; renderHeader(); }
+    if (e.target.value) {
+      state.date = e.target.value;
+      state.srpe.sessionKey = "";
+      state.srpe.manualMode = false;
+      state.srpe.extraOpen = false;
+      renderHeader();
+      renderWellnessRows();
+      renderPlannedSessions();
+    }
   });
   document.getElementById("btn-theme").addEventListener("click", function() {
     applyTheme(!document.documentElement.classList.contains("dark-mode"));
   });
   document.querySelectorAll(".tab-btn").forEach(function(b) {
-    b.addEventListener("click", function() { state.tab = b.getAttribute("data-tab"); renderTab(); clearError(); });
+    b.addEventListener("click", function() { state.tab = b.getAttribute("data-tab"); renderTab(); renderPlannedSessions(); clearError(); });
   });
   document.getElementById("btn-change-me").addEventListener("click", function() {
     state.changingAthlete = true; renderRoster();
@@ -973,24 +1170,34 @@ html, body {
   document.getElementById("in-roster-search").addEventListener("input", function(e) {
     state.rosterQuery = e.target.value; renderRoster();
   });
+  document.getElementById("btn-toggle-extra").addEventListener("click", function() {
+    var opening = !(state.srpe.extraOpen || state.srpe.manualMode);
+    state.srpe.extraOpen = opening;
+    state.srpe.manualMode = opening;
+    if (opening) {
+      state.srpe.sessionKey = "";
+      var activeTypeBtn = document.getElementById("s-type-grid").querySelector(".tap-btn.active");
+      state.srpe.sessionType = activeTypeBtn ? activeTypeBtn.getAttribute("data-stype") : "Zusatz/Reha";
+      state.srpe.sessionTitle = state.srpe.sessionType;
+    } else {
+      state.srpe.sessionKey = "";
+      ensureDefaultSessionSelection();
+    }
+    renderPlannedSessions();
+    renderRpeGrid();
+    clearError();
+  });
   document.getElementById("s-type-grid").querySelectorAll("[data-stype]").forEach(function(b) {
     b.addEventListener("click", function() {
+      state.srpe.manualMode = true;
+      state.srpe.extraOpen = true;
+      state.srpe.sessionKey = "";
       state.srpe.sessionType = b.getAttribute("data-stype");
+      state.srpe.sessionTitle = state.srpe.sessionType;
       document.getElementById("s-type-grid").querySelectorAll("[data-stype]").forEach(function(x) { x.classList.toggle("active", x === b); });
+      renderPlannedSessions();
+      clearError();
     });
-  });
-  document.getElementById("s-dur-grid").querySelectorAll("[data-dur]").forEach(function(b) {
-    b.addEventListener("click", function() {
-      state.srpe.duration = Number(b.getAttribute("data-dur"));
-      document.getElementById("in-dur").value = state.srpe.duration;
-      document.getElementById("s-dur-grid").querySelectorAll("[data-dur]").forEach(function(x) { x.classList.toggle("active", x === b); });
-      renderRpeGrid();
-    });
-  });
-  document.getElementById("in-dur").addEventListener("input", function(e) {
-    state.srpe.duration = Number(e.target.value) || 0;
-    document.getElementById("s-dur-grid").querySelectorAll("[data-dur]").forEach(function(x) { x.classList.toggle("active", Number(x.getAttribute("data-dur")) === state.srpe.duration); });
-    renderRpeGrid();
   });
   document.getElementById("btn-toggle-pain").addEventListener("click", function() {
     state.painOpen = !state.painOpen; renderPainSection();
@@ -1001,20 +1208,24 @@ html, body {
   document.getElementById("btn-done-new").addEventListener("click", function() {
     state.wellness = { sleep: 0, fatigue: 0, soreness: 0, stress: 0, mood: 0 };
     state.srpe.rpe = 0;
+    state.srpe.sessionKey = "";
+    state.srpe.manualMode = false;
     state.pain = {};
     state.note = "";
     document.getElementById("in-note").value = "";
     document.getElementById("done-card").classList.add("hidden");
     document.getElementById("main-form").classList.remove("hidden");
-    renderWellnessRows(); renderRpeGrid(); renderPainSection();
+    renderWellnessRows(); renderPlannedSessions(); renderRpeGrid(); renderPainSection();
   });
   document.getElementById("btn-done-other").addEventListener("click", function() {
     state.tab = state.tab === "wellness" ? "srpe" : "wellness";
+    state.srpe.sessionKey = "";
+    state.srpe.manualMode = false;
     state.note = "";
     document.getElementById("in-note").value = "";
     document.getElementById("done-card").classList.add("hidden");
     document.getElementById("main-form").classList.remove("hidden");
-    renderTab(); renderWellnessRows(); renderRpeGrid(); renderPainSection();
+    renderTab(); renderWellnessRows(); renderPlannedSessions(); renderRpeGrid(); renderPainSection();
   });
 
   try {
@@ -1026,6 +1237,7 @@ html, body {
   renderRoster();
   renderTab();
   renderWellnessRows();
+  renderPlannedSessions();
   renderRpeGrid();
   renderPainSection();
   renderQueueBanner();
