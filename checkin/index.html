@@ -135,15 +135,45 @@ html, body {
 
 .tabs {
   width: 100%; max-width: 100%;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
   padding: 4px; background: var(--surface); border: 1.5px solid var(--border);
 }
 .tab-btn {
-  height: 44px; border: 1.5px solid transparent; border-radius: 0;
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  height: 44px; padding: 0 4px; border: 1.5px solid transparent; border-radius: 0;
   background: transparent; color: var(--ink-sub);
-  font-family: var(--font-display); font-size: 13.5px; font-weight: 800;
+  font-family: var(--font-display); font-size: clamp(11.5px, 3.2vw, 13.5px); font-weight: 800;
   cursor: pointer;
 }
+.ex-list { display: flex; flex-direction: column; gap: 8px; }
+.ex-card {
+  border: 1.5px solid var(--border); background: var(--bg);
+  padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+}
+.ex-card.is-override { border-color: #2563EB; background: rgba(37, 99, 235, 0.06); }
+.ex-card.is-skipped { opacity: 0.65; }
+.ex-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ex-card-title { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; line-height: 1.2; }
+.ex-card-soll { font-size: 11.5px; color: var(--ink-sub); margin-top: 2px; }
+.ex-card-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.ex-edit-box {
+  border-top: 1px solid var(--border-subtle); padding-top: 8px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.ex-edit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ex-mini-in {
+  width: 100%; height: 38px; padding: 0 6px;
+  background: var(--card); color: var(--ink);
+  border: 1.5px solid var(--border); border-radius: 0;
+  font-family: var(--font-ui); font-size: 16px; text-align: center;
+}
+.ex-st-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.ex-st-btn {
+  height: 34px; font-size: 11px; font-weight: 800;
+  border: 1.5px solid var(--border); background: var(--card); color: var(--ink);
+  cursor: pointer; border-radius: 0; min-width: 0; padding: 0 2px;
+}
+.ex-st-btn.active { background: var(--accent); color: var(--accent-fg); }
 .tab-btn.active {
   background: var(--accent); color: var(--accent-fg); border-color: var(--border);
 }
@@ -321,6 +351,7 @@ html, body {
   <!-- Tabs -->
   <nav class="tabs" role="tablist">
     <button type="button" class="tab-btn active" data-tab="wellness">AM Wellness</button>
+    <button type="button" class="tab-btn" data-tab="training">Training</button>
     <button type="button" class="tab-btn" data-tab="srpe">PM sRPE</button>
   </nav>
 
@@ -356,6 +387,31 @@ html, body {
         </span>
       </div>
       <div id="w-rows" style="display:flex;flex-direction:column;gap:11px;"></div>
+    </section>
+
+    <!-- TAB 1.5: PAPERLESS TRAINING GYM LOG -->
+    <section id="tab-training" class="slab sec hidden">
+      <div class="sec-hdr">
+        <span>Kraft / Athletik-Log</span>
+        <span class="pill" id="t-status-pill">Plan</span>
+      </div>
+      <div id="t-sess-list" class="sess-list"></div>
+      <div id="t-empty-box" class="empty-sess hidden">
+        Keine geplante Athletik-Einheit für diesen Tag.
+      </div>
+      <div id="t-ex-wrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:11.5px;color:var(--ink-muted);">
+          Standard ist <b>✓ Wie geplant</b>. Tippe nur bei einer Abweichung auf <b>Anpassen</b>.
+        </div>
+        <div id="t-ex-list" class="ex-list"></div>
+        <div style="border-top:1px solid var(--border-subtle);padding-top:8px;">
+          <div class="w-lbl-line" style="margin-bottom:6px;">
+            <span class="w-lbl">Session-RPE (optional, 1–10)</span>
+            <span class="w-anc" id="t-rpe-lbl">1 Sehr leicht ↔ 10 Max</span>
+          </div>
+          <div class="btn-grid-10" id="t-rpe-grid"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 2: PM sRPE -->
@@ -462,11 +518,11 @@ html, body {
   var QUEUE_KEY = "sc_companion_queue_v1";
 
   var DEMO_ROSTER = [
-    { id: "ATH-01", jerseyNumber: "7",  name: "Tim Wagner",     position: "D" },
-    { id: "ATH-02", jerseyNumber: "10", name: "Jonas Weber",    position: "C" },
-    { id: "ATH-03", jerseyNumber: "19", name: "Lukas Meyer",    position: "LW" },
-    { id: "ATH-04", jerseyNumber: "27", name: "Max Mustermann", position: "G" },
-    { id: "ATH-05", jerseyNumber: "44", name: "Felix Brandt",   position: "RW" }
+    { id: "ATH-01", jerseyNumber: "7",  name: "Tim Wagner",     position: "D",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 150, "Bench Press": 105 } },
+    { id: "ATH-02", jerseyNumber: "10", name: "Jonas Weber",    position: "C",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 135, "Bench Press": 95 } },
+    { id: "ATH-03", jerseyNumber: "19", name: "Lukas Meyer",    position: "LW", tm: 0.9, round: 2.5, lifts: { "Back Squat": 140, "Bench Press": 100 } },
+    { id: "ATH-04", jerseyNumber: "27", name: "Max Mustermann", position: "G",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 130, "Bench Press": 90 } },
+    { id: "ATH-05", jerseyNumber: "44", name: "Felix Brandt",   position: "RW", tm: 0.9, round: 2.5, lifts: { "Back Squat": 145, "Bench Press": 102.5 } }
   ];
 
   var WELL_ITEMS = [
@@ -530,7 +586,14 @@ html, body {
       var td = todayIso();
       var m = {};
       m[td] = [
-        { key: td + "|demo_sc", title: "Kraft Unterkörper A", type: "S&C", time: "09:30–10:30", duration: 60 },
+        {
+          key: td + "|demo_sc", title: "Kraft Unterkörper A", type: "S&C", time: "09:30–10:30", duration: 60,
+          exercises: [
+            { exIdx: 0, block: "A1", exercise: "Back Squat", sets: "4", reps: "5", load: "0.80", mode: "%1RM", refLift: "Back Squat", rest: "180" },
+            { exIdx: 1, block: "B1", exercise: "Bench Press", sets: "3", reps: "8", load: "0.75", mode: "%1RM", refLift: "Bench Press", rest: "120" },
+            { exIdx: 2, block: "C1", exercise: "Bulgarian Split Squat", sets: "3", reps: "8/Seite", load: "7", mode: "RPE", refLift: "None", rest: "90" }
+          ]
+        },
         { key: td + "|demo_team", title: "Team-Training / Taktik", type: "Team/Sport", time: "14:00–15:15", duration: 75 }
       ];
       return m;
@@ -539,6 +602,7 @@ html, body {
     changingAthlete: false,
     rosterQuery: "",
     wellness: { sleep: 0, fatigue: 0, soreness: 0, stress: 0, mood: 0 },
+    training: { sessionKey: "", rpe: 0, openMap: {}, overrides: {} },
     srpe: { sessionKey: "", sessionTitle: "", sessionType: "Team/Sport", rpe: 0, extraOpen: false, manualMode: false },
     painOpen: false,
     pain: {}, // id -> 1|2
@@ -940,12 +1004,244 @@ html, body {
 
   function renderTab() {
     var isW = state.tab === "wellness";
+    var isT = state.tab === "training";
+    var isS = state.tab === "srpe";
     document.getElementById("tab-wellness").classList.toggle("hidden", !isW);
-    document.getElementById("tab-srpe").classList.toggle("hidden", isW);
+    document.getElementById("tab-training").classList.toggle("hidden", !isT);
+    document.getElementById("tab-srpe").classList.toggle("hidden", !isS);
     document.querySelectorAll(".tab-btn").forEach(function(b) {
       b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
     });
-    document.getElementById("btn-submit").textContent = isW ? "AM Wellness senden" : "PM sRPE senden";
+    document.getElementById("btn-submit").textContent = isW
+      ? "AM Wellness senden"
+      : (isT ? "Training abschließen" : "PM sRPE senden");
+  }
+
+  function mroundVal(val, step) {
+    var s = step > 0 ? step : 2.5;
+    return Math.round(val / s) * s;
+  }
+
+  function getFullSelectedAthlete() {
+    if (!state.selectedAthlete || !state.selectedAthlete.name) return null;
+    var hit = state.roster.filter(function(p) { return p && p.name === state.selectedAthlete.name; })[0];
+    return hit || state.selectedAthlete;
+  }
+
+  function calcAthleteTarget(ex, ath) {
+    var rawLoad = ex.load;
+    var mode = ex.mode || "";
+    var refLift = ex.refLift || "None";
+    var numLoad = Number(rawLoad);
+    var out = { loadKg: 0, text: rawLoad ? String(rawLoad) : "—" };
+    if (mode === "%1RM" && !isNaN(numLoad) && numLoad > 0) {
+      var lifts = (ath && ath.lifts && typeof ath.lifts === "object") ? ath.lifts : {};
+      var oneRm = Number(lifts[refLift] || 0);
+      var tm = (ath && Number(ath.tm) > 0) ? Number(ath.tm) : 0.9;
+      var rnd = (ath && Number(ath.round) > 0) ? Number(ath.round) : 2.5;
+      if (oneRm > 0) {
+        var kg = Math.round(mroundVal(oneRm * tm * numLoad, rnd) * 10) / 10;
+        out.loadKg = kg;
+        out.text = kg + " kg (" + Math.round(numLoad * 100) + "%)";
+        return out;
+      }
+      out.text = Math.round(numLoad * 100) + "% 1RM";
+      return out;
+    }
+    if (mode === "kg fix" && !isNaN(numLoad) && numLoad > 0) {
+      out.loadKg = Math.round(numLoad * 10) / 10;
+      out.text = out.loadKg + " kg";
+      return out;
+    }
+    if (mode === "RPE" && rawLoad !== "") {
+      out.text = "RPE " + rawLoad;
+      return out;
+    }
+    if (mode === "RIR" && rawLoad !== "") {
+      out.text = "RIR " + rawLoad;
+      return out;
+    }
+    return out;
+  }
+
+  function getScSessionsForDate(dateIso) {
+    return getDaySessions(dateIso).filter(function(it) { return it && it.type === "S&C"; });
+  }
+
+  function getSelectedTrainingSession() {
+    var scs = getScSessionsForDate(state.date);
+    if (!scs.length) return null;
+    for (var i = 0; i < scs.length; i++) {
+      if (scs[i].key === state.training.sessionKey) return scs[i];
+    }
+    return scs[0];
+  }
+
+  function renderTrainingRpeGrid() {
+    var box = document.getElementById("t-rpe-grid");
+    if (!box) return;
+    var html = "";
+    for (var v = 1; v <= 10; v++) {
+      html += '<button type="button" class="tap-btn' + (state.training.rpe === v ? ' active' : '') + '" data-trpe="' + v + '">' +
+        '<span>' + v + '</span><span class="sub">' + esc(RPE_LABELS[v].split(" ")[0]) + '</span></button>';
+    }
+    box.innerHTML = html;
+    box.querySelectorAll("[data-trpe]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var val = Number(btn.getAttribute("data-trpe"));
+        state.training.rpe = state.training.rpe === val ? 0 : val;
+        renderTrainingRpeGrid();
+      });
+    });
+    var lbl = document.getElementById("t-rpe-lbl");
+    if (lbl) lbl.textContent = state.training.rpe ? (state.training.rpe + " · " + RPE_LABELS[state.training.rpe]) : "1 Sehr leicht ↔ 10 Max";
+  }
+
+  function renderTrainingTab() {
+    var listEl = document.getElementById("t-sess-list");
+    var emptyEl = document.getElementById("t-empty-box");
+    var wrapEl = document.getElementById("t-ex-wrap");
+    var exListEl = document.getElementById("t-ex-list");
+    var statusPill = document.getElementById("t-status-pill");
+    if (!listEl || !emptyEl || !wrapEl || !exListEl) return;
+
+    var scs = getScSessionsForDate(state.date);
+    if (!scs.length) {
+      listEl.innerHTML = "";
+      emptyEl.classList.remove("hidden");
+      wrapEl.classList.add("hidden");
+      statusPill.textContent = "Kein Plan";
+      statusPill.className = "pill";
+      return;
+    }
+    emptyEl.classList.add("hidden");
+    wrapEl.classList.remove("hidden");
+    var done = getDoneForAthlete(state.date);
+    var sel = getSelectedTrainingSession();
+    state.training.sessionKey = sel ? sel.key : "";
+
+    listEl.innerHTML = scs.map(function(it) {
+      var isAct = sel && sel.key === it.key;
+      var dVal = done["train:" + it.key];
+      return '<button type="button" class="sess-card' + (isAct ? ' active' : '') + '" data-pick-tsess="' + esc(it.key) + '">' +
+        '<div class="sess-card-left">' +
+          '<div class="sess-meta">' + esc(it.time ? ("Athletik · " + it.time) : "Athletik") + '</div>' +
+          '<div class="sess-title">' + esc(it.title) + '</div>' +
+        '</div>' +
+        (dVal ? '<span class="sess-badge num">✓ Gesendet</span>' : '') +
+      '</button>';
+    }).join("");
+    listEl.querySelectorAll("[data-pick-tsess]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        state.training.sessionKey = b.getAttribute("data-pick-tsess") || "";
+        state.training.openMap = {};
+        state.training.overrides = {};
+        renderTrainingTab();
+      });
+    });
+
+    var ath = getFullSelectedAthlete();
+    var exs = (sel && Array.isArray(sel.exercises)) ? sel.exercises : [];
+    var ovCount = 0;
+    Object.keys(state.training.overrides).forEach(function(k) {
+      var o = state.training.overrides[k];
+      if (o && o.status && o.status !== "as_planned") ovCount++;
+    });
+    if (statusPill) {
+      statusPill.textContent = ovCount > 0 ? (ovCount + " angepasst") : "Wie geplant";
+      statusPill.className = "pill " + (ovCount > 0 ? "warn" : "ok");
+    }
+
+    if (!exs.length) {
+      exListEl.innerHTML = '<div class="empty-sess">Für diese Einheit sind noch keine Übungen hinterlegt.</div>';
+      renderTrainingRpeGrid();
+      return;
+    }
+
+    exListEl.innerHTML = exs.map(function(ex, idx) {
+      var k = String(ex.exIdx !== undefined ? ex.exIdx : idx);
+      var ov = state.training.overrides[k] || { status: "as_planned" };
+      var st = ov.status || "as_planned";
+      var isOpen = Boolean(state.training.openMap[k]);
+      var tgt = calcAthleteTarget(ex, ath);
+      var sollTxt = (ex.sets || "—") + "×" + (ex.reps || "—") + " · " + tgt.text;
+      var pillTxt = st === "skipped" ? "✕ Skip" : (st === "swapped" ? "⇄ Tausch" : (st === "modified" ? "~ Mod" : "✓ Plan"));
+      var pillCls = st === "skipped" ? "bad" : (st !== "as_planned" ? "warn" : "ok");
+      var sVal = ov.sets !== undefined ? ov.sets : (ex.sets || "");
+      var rVal = ov.reps !== undefined ? ov.reps : (ex.reps || "");
+      var kgVal = ov.loadKg !== undefined ? ov.loadKg : (tgt.loadKg > 0 ? tgt.loadKg : "");
+
+      return '<div class="ex-card' + (st === "skipped" ? ' is-skipped' : (st !== "as_planned" ? ' is-override' : '')) + '">' +
+        '<div class="ex-card-top">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="ex-card-title">' + (ex.block ? (esc(ex.block) + " · ") : "") + esc(ex.exercise) + '</div>' +
+            '<div class="ex-card-soll num">Soll: ' + esc(sollTxt) + '</div>' +
+          '</div>' +
+          '<div class="ex-card-acts">' +
+            '<span class="pill ' + pillCls + '">' + pillTxt + '</span>' +
+            '<button type="button" class="icon-btn" style="height:30px;padding:0 8px;font-size:11px;" data-tex-toggle="' + esc(k) + '">' + (isOpen ? 'Zu' : 'Anpassen') + '</button>' +
+          '</div>' +
+        '</div>' +
+        (isOpen ? (
+          '<div class="ex-edit-box">' +
+            '<div class="ex-st-row">' +
+              '<button type="button" class="ex-st-btn' + (st === "as_planned" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':as_planned">Plan</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "modified" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':modified">Mod</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "swapped" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':swapped">Tausch</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "skipped" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':skipped">Skip</button>' +
+            '</div>' +
+            (st !== "skipped" ? (
+              '<div class="ex-edit-grid">' +
+                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">Sätze<input type="number" class="ex-mini-in num" inputmode="numeric" data-tex-sets="' + esc(k) + '" value="' + esc(String(sVal)) + '"></label>' +
+                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">Wdh<input type="text" class="ex-mini-in num" data-tex-reps="' + esc(k) + '" value="' + esc(String(rVal)) + '"></label>' +
+                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">Ist kg<input type="number" class="ex-mini-in num" inputmode="decimal" step="0.5" data-tex-kg="' + esc(k) + '" value="' + esc(String(kgVal)) + '"></label>' +
+              '</div>'
+            ) : '') +
+            (st === "swapped" ? ('<input type="text" class="in-txt" style="height:38px;" data-tex-swap="' + esc(k) + '" value="' + esc(ov.swapName || "") + '" placeholder="Ersatz-Übung...">') : '') +
+            '<input type="text" class="in-txt" style="height:38px;" data-tex-note="' + esc(k) + '" value="' + esc(ov.note || "") + '" placeholder="Kurze Notiz (optional)...">' +
+          '</div>'
+        ) : '') +
+      '</div>';
+    }).join("");
+
+    exListEl.querySelectorAll("[data-tex-toggle]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        var k = b.getAttribute("data-tex-toggle");
+        state.training.openMap[k] = !state.training.openMap[k];
+        renderTrainingTab();
+      });
+    });
+    exListEl.querySelectorAll("[data-tex-st]").forEach(function(b) {
+      b.addEventListener("click", function() {
+        var pts = b.getAttribute("data-tex-st").split(":");
+        var k = pts[0], nextSt = pts[1];
+        if (nextSt === "as_planned") delete state.training.overrides[k];
+        else {
+          var cur = state.training.overrides[k] || {};
+          cur.status = nextSt;
+          state.training.overrides[k] = cur;
+        }
+        renderTrainingTab();
+      });
+    });
+    var bindTexInput = function(attr, field, asNum) {
+      exListEl.querySelectorAll("[" + attr + "]").forEach(function(inp) {
+        inp.addEventListener("input", function() {
+          var k = inp.getAttribute(attr);
+          var cur = state.training.overrides[k] || { status: "modified" };
+          if (cur.status === "as_planned") cur.status = "modified";
+          if (field === "swapName") cur.status = "swapped";
+          cur[field] = asNum ? (inp.value === "" ? undefined : Number(inp.value)) : inp.value;
+          state.training.overrides[k] = cur;
+        });
+      });
+    };
+    bindTexInput("data-tex-sets", "sets", true);
+    bindTexInput("data-tex-reps", "reps", false);
+    bindTexInput("data-tex-kg", "loadKg", true);
+    bindTexInput("data-tex-swap", "swapName", false);
+    bindTexInput("data-tex-note", "note", false);
+    renderTrainingRpeGrid();
   }
 
   function showError(msg) {
@@ -988,6 +1284,27 @@ html, body {
       payload.soreness = state.wellness.soreness;
       payload.stress = state.wellness.stress;
       payload.mood = state.wellness.mood;
+    } else if (state.tab === "training") {
+      var tSess = getSelectedTrainingSession();
+      payload.sessionKey = tSess ? tSess.key : "";
+      payload.sessionType = "S&C";
+      payload.sessionTitle = tSess ? tSess.title : "Athletik";
+      payload.duration = (tSess && Number(tSess.duration) > 0) ? Math.round(Number(tSess.duration)) : 0;
+      payload.rpe = state.training.rpe || 0;
+      payload.exerciseOverrides = [];
+      Object.keys(state.training.overrides).forEach(function(k) {
+        var o = state.training.overrides[k];
+        if (!o || (o.status !== "modified" && o.status !== "swapped" && o.status !== "skipped")) return;
+        payload.exerciseOverrides.push({
+          exIdx: Number(k),
+          status: o.status,
+          sets: o.sets,
+          reps: o.reps,
+          loadKg: o.loadKg,
+          swapName: o.swapName || "",
+          note: o.note || ""
+        });
+      });
     } else {
       var selSess = getSelectedSession();
       payload.sessionKey = selSess ? selSess.key : "";
@@ -1044,13 +1361,22 @@ html, body {
   }
 
   function showDoneScreen(payload, modeLabel) {
-    markDone(payload.date, payload.kind === "wellness" ? "wellness" : (payload.sessionKey || payload.sessionTitle), payload.kind === "wellness" ? true : payload.rpe);
+    if (payload.kind === "wellness") {
+      markDone(payload.date, "wellness", true);
+    } else if (payload.kind === "training") {
+      markDone(payload.date, "train:" + (payload.sessionKey || payload.sessionTitle), true);
+      if (payload.rpe > 0) markDone(payload.date, payload.sessionKey || payload.sessionTitle, payload.rpe);
+    } else {
+      markDone(payload.date, payload.sessionKey || payload.sessionTitle, payload.rpe);
+    }
     document.getElementById("main-form").classList.add("hidden");
     document.getElementById("done-card").classList.remove("hidden");
     document.getElementById("done-title").textContent = modeLabel;
     var sumTxt = payload.kind === "wellness"
       ? (payload.athleteName + " · Readiness " + (payload.sleep + payload.fatigue + payload.soreness + payload.stress + payload.mood) + "/25")
-      : (payload.athleteName + " · " + payload.sessionTitle + " · RPE " + payload.rpe);
+      : (payload.kind === "training"
+        ? (payload.athleteName + " · " + payload.sessionTitle + " · " + ((payload.exerciseOverrides && payload.exerciseOverrides.length) ? (payload.exerciseOverrides.length + " Anpassung(en)") : "100% Wie geplant") + (payload.rpe > 0 ? (" · RPE " + payload.rpe) : ""))
+        : (payload.athleteName + " · " + payload.sessionTitle + " · RPE " + payload.rpe));
     if (payload.painAreas.length) sumTxt += " · " + payload.painAreas.length + " Schmerzstelle(n)";
     document.getElementById("done-summary").textContent = sumTxt;
     document.getElementById("done-file").textContent = payload.fileName;
@@ -1065,6 +1391,11 @@ html, body {
     if (state.tab === "wellness") {
       var missing = WELL_ITEMS.some(function(it) { return !state.wellness[it.key]; });
       if (missing) { showError("Bitte alle 5 Wellness-Werte (1–5) antippen."); return; }
+    } else if (state.tab === "training") {
+      if (!getSelectedTrainingSession()) {
+        showError("Keine geplante Athletik-Einheit für diesen Tag.");
+        return;
+      }
     } else {
       var selCheck = getSelectedSession();
       if (!selCheck && !state.srpe.manualMode) {
@@ -1163,6 +1494,7 @@ html, body {
       state.srpe.extraOpen = false;
       renderHeader();
       renderWellnessRows();
+      renderTrainingTab();
       renderPlannedSessions();
     }
   });
@@ -1170,7 +1502,7 @@ html, body {
     applyTheme(!document.documentElement.classList.contains("dark-mode"));
   });
   document.querySelectorAll(".tab-btn").forEach(function(b) {
-    b.addEventListener("click", function() { state.tab = b.getAttribute("data-tab"); renderTab(); renderPlannedSessions(); clearError(); });
+    b.addEventListener("click", function() { state.tab = b.getAttribute("data-tab"); renderTab(); renderTrainingTab(); renderPlannedSessions(); clearError(); });
   });
   document.getElementById("btn-change-me").addEventListener("click", function() {
     state.changingAthlete = true; renderRoster();
@@ -1245,6 +1577,7 @@ html, body {
   renderRoster();
   renderTab();
   renderWellnessRows();
+  renderTrainingTab();
   renderPlannedSessions();
   renderRpeGrid();
   renderPainSection();
