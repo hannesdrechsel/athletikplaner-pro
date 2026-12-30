@@ -155,6 +155,59 @@ html, body {
 .ex-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .ex-card-title { font-family: var(--font-display); font-size: 13.5px; font-weight: 800; line-height: 1.2; }
 .ex-card-soll { font-size: 11.5px; color: var(--ink-sub); margin-top: 2px; }
+.ex-coach-badge {
+  display: inline-block; margin-top: 4px; padding: 1px 6px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase;
+  background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn-fg);
+}
+.ex-coach-note {
+  margin-top: 5px; padding: 4px 8px;
+  font-size: 11.5px; line-height: 1.35; color: var(--ink);
+  background: var(--card); border-left: 3px solid var(--warn-bd);
+}
+.ex-last-hint {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+.sr-box {
+  margin-top: 6px; padding: 9px 10px;
+  border: 1.5px solid var(--warn-bd); background: var(--warn-bg);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.sr-hdr {
+  font-size: 11.5px; font-weight: 800; color: var(--warn-fg);
+}
+.sr-chip-grid {
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.sr-chip {
+  height: 30px; padding: 0 9px;
+  font-size: 11.5px; font-weight: 700;
+  border: 1.5px solid var(--border); background: var(--card); color: var(--ink);
+  cursor: pointer; border-radius: 0;
+}
+.sr-chip.active {
+  background: var(--warn-bd); border-color: var(--warn-bd); color: #FFFFFF;
+}
+.sr-side-list {
+  display: flex; flex-direction: column; gap: 5px;
+  border-top: 1px solid var(--border-subtle); padding-top: 6px;
+}
+.sr-side-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.sr-side-lbl { font-size: 11.5px; font-weight: 700; color: var(--ink); }
+.sr-side-grp { display: inline-flex; gap: 3px; }
+.sr-side-btn {
+  height: 26px; padding: 0 8px; font-size: 10.5px; font-weight: 800;
+  border: 1.5px solid var(--border); background: var(--card); color: var(--ink);
+  cursor: pointer; border-radius: 0;
+}
+.sr-side-btn.active {
+  background: var(--accent); border-color: var(--accent); color: #FFFFFF;
+}
 .ex-card-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .ex-edit-box {
   border-top: 1px solid var(--border-subtle); padding-top: 8px;
@@ -179,6 +232,30 @@ html, body {
 }
 
 .sec { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sec.ath-compact { padding: 7px 10px; gap: 0; }
+.ath-top-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.ath-top-left {
+  display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+}
+.ath-top-right {
+  display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+}
+.ath-kicker {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted);
+}
+.ath-me-inline {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.ath-me-inline .me-nr { margin-right: 0; min-width: 28px; padding: 2px 5px; font-size: 11px; }
+.ath-me-inline .me-name { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ath-date-in {
+  width: auto; max-width: 132px; height: 32px; padding: 0 5px;
+  font-size: 13px; background: var(--bg); color: var(--ink);
+  border: 1.5px solid var(--border); border-radius: 0; font-family: var(--font-ui);
+}
 .sec-hdr {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
@@ -210,7 +287,7 @@ html, body {
   font-family: var(--font-ui); font-size: 16px;
 }
 .roster-list {
-  max-height: 220px; overflow-y: auto;
+  max-height: 190px; overflow-y: auto;
   border: 1.5px solid var(--border);
   display: flex; flex-direction: column;
 }
@@ -337,12 +414,13 @@ html, body {
         <div class="team-sub num" id="hdr-date"></div>
       </div>
     </div>
-    <button type="button" class="icon-btn" id="btn-theme" title="Light / Dark Mode">DARK</button>
+    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+      <button type="button" class="icon-btn" id="btn-lang" title="Sprache / Language">DE</button>
+      <button type="button" class="icon-btn" id="btn-theme" title="Light / Dark Mode">DARK</button>
+    </div>
   </header>
 
-  <div id="demo-banner" class="demo-banner hidden">
-    <b>Vorschau- / Offline-Modus:</b> Kein Relay-Link aktiv. Beim Absenden wird die eindeutige <code>.json</code>-Datei heruntergeladen.
-  </div>
+  <div id="demo-banner" class="demo-banner hidden"></div>
   <div id="queue-banner" class="queue-banner hidden">
     <span id="queue-txt"></span>
     <button type="button" class="icon-btn" id="btn-retry-queue" style="height:30px;">Senden</button>
@@ -358,20 +436,22 @@ html, body {
   <!-- Main Form Container -->
   <main id="main-form" style="display:flex;flex-direction:column;gap:12px;">
 
-    <!-- Athlete Picker -->
-    <section class="slab sec">
-      <div class="sec-hdr">
-        <span>Athlet</span>
-        <input type="date" id="in-date" class="in-date num" style="width:auto;max-width:160px;height:34px;font-size:16px;padding:0 6px;">
-      </div>
-      <div id="me-bar" class="me-bar hidden">
-        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-          <span class="me-nr num" id="me-nr">#</span>
-          <span class="me-name" id="me-name"></span>
+    <!-- Athlete Picker (single ultra-compact row when remembered) -->
+    <section class="slab sec" id="ath-card">
+      <div class="ath-top-row">
+        <div class="ath-top-left">
+          <span id="ath-kicker" class="ath-kicker">Athlet</span>
+          <div id="me-bar" class="ath-me-inline hidden">
+            <span class="me-nr num" id="me-nr">#</span>
+            <span class="me-name" id="me-name"></span>
+          </div>
         </div>
-        <button type="button" class="icon-btn" id="btn-change-me" style="height:32px;">Wechseln</button>
+        <div class="ath-top-right">
+          <input type="date" id="in-date" class="ath-date-in num">
+          <button type="button" class="icon-btn hidden" id="btn-change-me" style="height:32px;padding:0 8px;font-size:11px;">Wechseln</button>
+        </div>
       </div>
-      <div id="picker-box" style="display:flex;flex-direction:column;gap:8px;">
+      <div id="picker-box" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
         <input type="text" id="in-roster-search" class="in-txt" placeholder="Name oder #Nr. suchen...">
         <div id="roster-list" class="roster-list"></div>
       </div>
@@ -380,7 +460,7 @@ html, body {
     <!-- TAB 1: AM WELLNESS -->
     <section id="tab-wellness" class="slab sec">
       <div class="sec-hdr">
-        <span>Morgen-Wellness (1–5)</span>
+        <span>Morgen-Wellness</span>
         <span style="display:flex;align-items:center;gap:6px;">
           <span class="pill ok hidden" id="w-done-pill">✓ Heute gesendet</span>
           <span class="pill num" id="w-score-pill">— / 25</span>
@@ -406,7 +486,7 @@ html, body {
         <div id="t-ex-list" class="ex-list"></div>
         <div style="border-top:1px solid var(--border-subtle);padding-top:8px;">
           <div class="w-lbl-line" style="margin-bottom:6px;">
-            <span class="w-lbl">Session-RPE (optional, 1–10)</span>
+            <span class="w-lbl">Session-RPE (optional)</span>
             <span class="w-anc" id="t-rpe-lbl">1 Sehr leicht ↔ 10 Max</span>
           </div>
           <div class="btn-grid-10" id="t-rpe-grid"></div>
@@ -417,7 +497,7 @@ html, body {
     <!-- TAB 2: PM sRPE -->
     <section id="tab-srpe" class="slab sec hidden">
       <div class="sec-hdr">
-        <span>Session-Feedback (sRPE)</span>
+        <span>Session-Feedback</span>
         <span class="pill" id="s-sel-pill">Einheit wählen</span>
       </div>
       <div id="s-planned-wrap" style="display:flex;flex-direction:column;gap:6px;">
@@ -442,7 +522,7 @@ html, body {
       </div>
       <div>
         <div class="w-lbl-line" style="margin-bottom:6px;">
-          <span class="w-lbl">Anstrengung (sRPE 1–10)</span>
+          <span class="w-lbl">Anstrengung (sRPE)</span>
           <span class="w-anc" id="s-rpe-lbl">1 Sehr leicht ↔ 10 Max</span>
         </div>
         <div class="btn-grid-10" id="s-rpe-grid"></div>
@@ -513,17 +593,245 @@ html, body {
   var isDemo = !apiUrl;
 
   var THEME_KEY = "sc_companion_theme_v1";
+  var LANG_KEY = "sc_companion_lang_v1";
+  var urlLangParam = String(params.get("lang") || "").trim().toLowerCase();
+  var savedLang = "";
+  try { savedLang = String(localStorage.getItem(LANG_KEY) || "").trim().toLowerCase(); } catch (_e) {}
+  var initialLang = (urlLangParam === "en" || urlLangParam === "de")
+    ? urlLangParam
+    : ((savedLang === "en" || savedLang === "de") ? savedLang : "de");
+  var hasExplicitLang = (urlLangParam === "en" || urlLangParam === "de" || savedLang === "en" || savedLang === "de");
+
+  var CI_I18N = {
+    de: {
+      demoBanner: "<b>Vorschau- / Offline-Modus:</b> Kein Relay-Link aktiv. Beim Absenden wird die eindeutige <code>.json</code>-Datei heruntergeladen.",
+      queueSend: "Senden",
+      athLbl: "Athlet",
+      searchPh: "Name oder #Nr. suchen...",
+      changeBtn: "Wechseln",
+      wellTitle: "Morgen-Wellness",
+      wellDone: "✓ Heute gesendet",
+      wellSoreHdr: "Wo spürst du Muskelkater / Beschwerden?",
+      both: "Beide",
+      trainTitle: "Kraft / Athletik-Log",
+      trainEmpty: "Keine geplante Athletik-Einheit für diesen Tag.",
+      trainHint: "Standard ist <b>✓ Wie geplant</b>. Tippe nur bei einer Abweichung auf <b>Anpassen</b>.",
+      trainNoEx: "Für diese Einheit sind noch keine Übungen hinterlegt.",
+      trainNoPlan: "Kein Plan",
+      trainAsPlan: "Wie geplant",
+      trainAdjusted: "angepasst",
+      trainCoachBadge: "Vom Coach angepasst",
+      trainCoachLbl: "Coach",
+      trainTarget: "Soll",
+      trainLast: "Zuletzt",
+      trainInsteadOf: "statt",
+      trainSkipCoach: "Überspringen (Coach)",
+      trainSkipped: "Übersprungen",
+      trainModify: "Anpassen",
+      trainClose: "Zu",
+      trainStPlan: "Plan",
+      trainStMod: "Mod",
+      trainStSwap: "Tausch",
+      trainStSkip: "Skip",
+      trainSets: "Sätze",
+      trainReps: "Wdh",
+      trainActualKg: "Ist kg",
+      trainSwapPh: "Ersatz-Übung...",
+      trainNotePh: "Kurze Notiz (optional)...",
+      trainRpeLbl: "Session-RPE (optional)",
+      rpeScale: "1 Sehr leicht ↔ 10 Max",
+      srpeTitle: "Session-Feedback",
+      srpePick: "Einheit wählen",
+      srpePlannedLbl: "Geplante Einheiten & Spiele",
+      srpeEmpty: "Keine geplanten Einheiten oder Spiele für diesen Tag.",
+      srpeExtraBtn: "Zusatz- / Individual-Einheit bewerten",
+      srpeTypeLbl: "Einheitentyp",
+      srpeTypeExtra: "Zusatz / Reha",
+      srpeTypeTeam: "Team / Sport",
+      srpeTypeSc: "Athletik / Gym",
+      srpeTypeGame: "Spiel",
+      srpeExertion: "Anstrengung (sRPE)",
+      painTitle: "Schmerz / Beschwerden",
+      painNone: "Keine",
+      painOne: "Stelle",
+      painMany: "Stellen",
+      painHint: "Auf Gelenk/Bereich tippen: <b>1× = Leicht (Gelb)</b> · <b>2× = Stark (Rot)</b> · <b>3× = Aus</b>.",
+      painFront: "Vorn",
+      painBack: "Hinten",
+      painMild: "Leicht",
+      painSevere: "Stark",
+      noteLbl: "Notiz (optional)",
+      notePh: "Kurzer Hinweis für Coach / Physio...",
+      submitWell: "AM Wellness senden",
+      submitTrain: "Training abschließen",
+      submitSrpe: "PM sRPE senden",
+      sending: "Wird gesendet...",
+      doneOther: "Andere Ansicht",
+      doneNew: "Fertig",
+      doneOk: "✓ Erfolgreich gesendet!",
+      doneDemo: "JSON gespeichert (Vorschau)",
+      doneOffline: "Offline gespeichert (sendet automatisch)",
+      errPickAth: "Bitte zuerst deinen Namen aus der Liste wählen.",
+      errWell: "Bitte alle 5 Wellness-Werte antippen.",
+      errNoSc: "Keine geplante Athletik-Einheit für diesen Tag.",
+      errPickSess: "Bitte eine geplante Einheit oder eine Zusatz-Einheit auswählen.",
+      errRpe: "Bitte deinen sRPE-Wert antippen.",
+      athletikMeta: "Athletik",
+      sentBadge: "✓ Gesendet"
+    },
+    en: {
+      demoBanner: "<b>Preview / Offline Mode:</b> No relay link active. Submitting downloads a unique <code>.json</code> file.",
+      queueSend: "Send",
+      athLbl: "Athlete",
+      searchPh: "Search name or #...",
+      changeBtn: "Switch",
+      wellTitle: "Morning Wellness",
+      wellDone: "✓ Submitted Today",
+      wellSoreHdr: "Where do you feel soreness / discomfort?",
+      both: "Both",
+      trainTitle: "S&C / Gym Log",
+      trainEmpty: "No S&C session scheduled for this date.",
+      trainHint: "Default is <b>✓ As Planned</b>. Only tap <b>Modify</b> if you changed something.",
+      trainNoEx: "No exercises have been added to this session yet.",
+      trainNoPlan: "No Plan",
+      trainAsPlan: "As Planned",
+      trainAdjusted: "adjusted",
+      trainCoachBadge: "Adjusted by Coach",
+      trainCoachLbl: "Coach",
+      trainTarget: "Target",
+      trainLast: "Last",
+      trainInsteadOf: "instead of",
+      trainSkipCoach: "Skip (Coach)",
+      trainSkipped: "Skipped",
+      trainModify: "Modify",
+      trainClose: "Close",
+      trainStPlan: "Plan",
+      trainStMod: "Mod",
+      trainStSwap: "Swap",
+      trainStSkip: "Skip",
+      trainSets: "Sets",
+      trainReps: "Reps",
+      trainActualKg: "Actual kg",
+      trainSwapPh: "Substitute exercise...",
+      trainNotePh: "Short note (optional)...",
+      trainRpeLbl: "Session RPE (optional)",
+      rpeScale: "1 Very Light ↔ 10 Max",
+      srpeTitle: "Session Feedback",
+      srpePick: "Pick Session",
+      srpePlannedLbl: "Scheduled Sessions & Games",
+      srpeEmpty: "No scheduled sessions or games for this date.",
+      srpeExtraBtn: "Log extra / individual session",
+      srpeTypeLbl: "Session Type",
+      srpeTypeExtra: "Extra / Rehab",
+      srpeTypeTeam: "Team / Sport",
+      srpeTypeSc: "S&C / Gym",
+      srpeTypeGame: "Game",
+      srpeExertion: "Exertion (sRPE)",
+      painTitle: "Pain / Discomfort",
+      painNone: "None",
+      painOne: "Area",
+      painMany: "Areas",
+      painHint: "Tap joint/area: <b>1× = Mild (Yellow)</b> · <b>2× = Severe (Red)</b> · <b>3× = Off</b>.",
+      painFront: "Front",
+      painBack: "Back",
+      painMild: "Mild",
+      painSevere: "Severe",
+      noteLbl: "Note (optional)",
+      notePh: "Short note for Coach / Physio...",
+      submitWell: "Submit AM Wellness",
+      submitTrain: "Complete Training Log",
+      submitSrpe: "Submit PM sRPE",
+      sending: "Sending...",
+      doneOther: "Other View",
+      doneNew: "Done",
+      doneOk: "✓ Submitted!",
+      doneDemo: "JSON Saved (Preview)",
+      doneOffline: "Saved offline (will auto-send)",
+      errPickAth: "Please select your name from the list first.",
+      errWell: "Please rate all 5 wellness items.",
+      errNoSc: "No S&C session scheduled for this date.",
+      errPickSess: "Please pick a scheduled session or log an extra session.",
+      errRpe: "Please tap your sRPE rating.",
+      athletikMeta: "S&C",
+      sentBadge: "✓ Submitted"
+    }
+  };
+
+  function tr(key) {
+    var l = (state && state.lang === "en") ? "en" : "de";
+    return (CI_I18N[l] && CI_I18N[l][key] !== undefined) ? CI_I18N[l][key] : (CI_I18N.de[key] || key);
+  }
+  function getSpotLabel(id) {
+    if (state && state.lang === "en" && SPOT_LABELS_EN[id]) return SPOT_LABELS_EN[id];
+    return ALL_SPOTS_MAP[id] || id;
+  }
+  function getWellMeta(it) {
+    if (state && state.lang === "en" && WELL_ITEMS_EN[it.key]) return WELL_ITEMS_EN[it.key];
+    return { label: it.label, lo: it.lo, hi: it.hi };
+  }
+  var RPE_SHORT_EN = {
+    1: "V. Light", 2: "Light", 3: "Mod.", 4: "Some.", 5: "Hard",
+    6: "Hard+", 7: "V. Hard", 8: "V. Hard+", 9: "Near Max", 10: "Max"
+  };
+  function getRpeShortLabel(v) {
+    if (state && state.lang === "en") return RPE_SHORT_EN[v] || "";
+    return (RPE_LABELS[v] || "").split(" ")[0];
+  }
+  function getRpeLabel(v) {
+    return (state && state.lang === "en" ? RPE_LABELS_EN[v] : RPE_LABELS[v]) || "";
+  }
+  function getSoreLabel(r) {
+    return (state && state.lang === "en" && r.labelEn) ? r.labelEn : r.label;
+  }
+  function getSideLabel(sd) {
+    if (state && state.lang === "en" && sd === "Beide") return "Both";
+    return sd;
+  }
   var ME_KEY = "sc_companion_me:" + teamSlug;
   var CFG_KEY = "sc_companion_cfg:" + teamSlug;
   var QUEUE_KEY = "sc_companion_queue_v1";
 
   var DEMO_ROSTER = [
-    { id: "ATH-01", jerseyNumber: "7",  name: "Tim Wagner",     position: "D",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 150, "Bench Press": 105 } },
-    { id: "ATH-02", jerseyNumber: "10", name: "Jonas Weber",    position: "C",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 135, "Bench Press": 95 } },
-    { id: "ATH-03", jerseyNumber: "19", name: "Lukas Meyer",    position: "LW", tm: 0.9, round: 2.5, lifts: { "Back Squat": 140, "Bench Press": 100 } },
-    { id: "ATH-04", jerseyNumber: "27", name: "Max Mustermann", position: "G",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 130, "Bench Press": 90 } },
-    { id: "ATH-05", jerseyNumber: "44", name: "Felix Brandt",   position: "RW", tm: 0.9, round: 2.5, lifts: { "Back Squat": 145, "Bench Press": 102.5 } }
+    { id: "ATH-01", jerseyNumber: "7",  name: "Tim Wagner",     position: "D",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 150, "Bench Press": 105 }, lastLifts: { "back squat": { date: "2026-12-22", sets: "4", reps: "5", loadKg: 107.5, loadText: "107.5 kg" }, "bench press": { date: "2026-12-22", sets: "3", reps: "8", loadKg: 70, loadText: "70 kg" } } },
+    { id: "ATH-02", jerseyNumber: "10", name: "Jonas Weber",    position: "C",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 135, "Bench Press": 95 },  lastLifts: { "back squat": { date: "2026-12-22", sets: "4", reps: "5", loadKg: 97.5, loadText: "97.5 kg" } } },
+    { id: "ATH-03", jerseyNumber: "19", name: "Lukas Meyer",    position: "LW", tm: 0.9, round: 2.5, lifts: { "Back Squat": 140, "Bench Press": 100 }, lastLifts: { "back squat": { date: "2026-12-22", sets: "4", reps: "5", loadKg: 100, loadText: "100 kg" } } },
+    { id: "ATH-04", jerseyNumber: "27", name: "Max Mustermann", position: "G",  tm: 0.9, round: 2.5, lifts: { "Back Squat": 130, "Bench Press": 90 },  lastLifts: { "back squat": { date: "2026-12-22", sets: "4", reps: "5", loadKg: 92.5, loadText: "92.5 kg" } } },
+    { id: "ATH-05", jerseyNumber: "44", name: "Felix Brandt",   position: "RW", tm: 0.9, round: 2.5, lifts: { "Back Squat": 145, "Bench Press": 102.5 }, lastLifts: { "back squat": { date: "2026-12-22", sets: "4", reps: "5", loadKg: 105, loadText: "105 kg" } } }
   ];
+
+  var SORE_REGIONS = [
+    { id: "hamstring", label: "Hamstring",    labelEn: "Hamstring",        bilateral: true },
+    { id: "adductor",  label: "Adduktor",     labelEn: "Groin / Adductor", bilateral: true },
+    { id: "knee",      label: "Knie",         labelEn: "Knee",             bilateral: true },
+    { id: "hip",       label: "Hüfte",        labelEn: "Hip",              bilateral: true },
+    { id: "shoulder",  label: "Schulter",     labelEn: "Shoulder",         bilateral: true },
+    { id: "ankle",     label: "Sprunggelenk", labelEn: "Ankle",            bilateral: true },
+    { id: "back",      label: "Rücken",       labelEn: "Back",             bilateral: false },
+    { id: "neck",      label: "Nacken",       labelEn: "Neck",             bilateral: false }
+  ];
+
+  var WELL_ITEMS_EN = {
+    sleep:    { label: "Sleep",    lo: "Poor",      hi: "Great" },
+    fatigue:  { label: "Fatigue",  lo: "Exhausted", hi: "Fresh" },
+    soreness: { label: "Soreness", lo: "Severe",    hi: "None" },
+    stress:   { label: "Stress",   lo: "Very High", hi: "Low" },
+    mood:     { label: "Mood",     lo: "Low",       hi: "Great" }
+  };
+
+  var RPE_LABELS_EN = {
+    1: "Very Light", 2: "Light", 3: "Moderate", 4: "Somewhat Hard", 5: "Hard",
+    6: "Hard+", 7: "Very Hard", 8: "Very Hard+", 9: "Near Max", 10: "Maximal"
+  };
+
+  var SPOT_LABELS_EN = {
+    head_neck: "Head / Neck", shoulder_r: "Shoulder R", shoulder_l: "Shoulder L", chest_core: "Chest / Core",
+    elbow_r: "Elbow R", elbow_l: "Elbow L", wrist_r: "Wrist R", wrist_l: "Wrist L",
+    hip_groin_r: "Hip / Groin R", hip_groin_l: "Hip / Groin L", quad_r: "Quad R", quad_l: "Quad L",
+    knee_r: "Knee R", knee_l: "Knee L", shin_r: "Shin R", shin_l: "Shin L",
+    ankle_foot_r: "Ankle / Foot R", ankle_foot_l: "Ankle / Foot L",
+    upper_back: "Upper Back", lower_back: "Lower Back", glute_l: "Glute / Hip L", glute_r: "Glute / Hip R",
+    hamstring_l: "Hamstring L", hamstring_r: "Hamstring R", calf_l: "Calf / Achilles L", calf_r: "Calf / Achilles R"
+  };
 
   var WELL_ITEMS = [
     { key: "sleep",    label: "Schlaf",      lo: "Sehr schlecht", hi: "Sehr gut" },
@@ -576,6 +884,7 @@ html, body {
   FRONT_SPOTS.concat(BACK_SPOTS).forEach(function(s) { ALL_SPOTS_MAP[s.id] = s.label; });
 
   var state = {
+    lang: initialLang,
     tab: "wellness",
     date: todayIso(),
     teamName: isDemo ? "Demo Team" : teamSlug,
@@ -602,6 +911,7 @@ html, body {
     changingAthlete: false,
     rosterQuery: "",
     wellness: { sleep: 0, fatigue: 0, soreness: 0, stress: 0, mood: 0 },
+    soreRegions: {},
     training: { sessionKey: "", rpe: 0, openMap: {}, overrides: {} },
     srpe: { sessionKey: "", sessionTitle: "", sessionType: "Team/Sport", rpe: 0, extraOpen: false, manualMode: false },
     painOpen: false,
@@ -681,7 +991,9 @@ html, body {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     if (!m) return iso;
     var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-    var days = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    var days = (state && state.lang === "en")
+      ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+      : ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
     return days[d.getDay()] + ", " + m[3] + "." + m[2] + "." + m[1];
   }
   function slugify(input, fb) {
@@ -753,11 +1065,17 @@ html, body {
   }
 
   function renderRoster() {
+    var athCard = document.getElementById("ath-card");
+    var athKicker = document.getElementById("ath-kicker");
     var meBar = document.getElementById("me-bar");
+    var chgBtn = document.getElementById("btn-change-me");
     var pickerBox = document.getElementById("picker-box");
     var hasMe = Boolean(state.selectedAthlete && state.selectedAthlete.name);
     if (hasMe && !state.changingAthlete) {
+      if (athCard) athCard.classList.add("ath-compact");
+      if (athKicker) athKicker.classList.add("hidden");
       meBar.classList.remove("hidden");
+      if (chgBtn) chgBtn.classList.remove("hidden");
       pickerBox.classList.add("hidden");
       var nrEl = document.getElementById("me-nr");
       var nr = String(state.selectedAthlete.jerseyNumber || "").trim();
@@ -765,7 +1083,10 @@ html, body {
       document.getElementById("me-name").textContent = state.selectedAthlete.name;
       return;
     }
+    if (athCard) athCard.classList.remove("ath-compact");
+    if (athKicker) athKicker.classList.remove("hidden");
     meBar.classList.add("hidden");
+    if (chgBtn) chgBtn.classList.add("hidden");
     pickerBox.classList.remove("hidden");
     var q = state.rosterQuery.trim().toLowerCase();
     var items = sortRoster(state.roster).filter(function(p) {
@@ -797,6 +1118,7 @@ html, body {
         renderRoster();
         state.srpe.manualMode = false;
         state.srpe.sessionKey = "";
+        state.soreRegions = {};
         ensureDefaultSessionSelection();
         renderWellnessRows();
         renderPlannedSessions();
@@ -805,18 +1127,121 @@ html, body {
     });
   }
 
+  function fmtShortDateDE(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(String(iso))) return "";
+    var pts = String(iso).split("-");
+    return pts[2] + "." + pts[1] + ".";
+  }
+
+  function formatSoreRegionTags() {
+    var out = [];
+    SORE_REGIONS.forEach(function(r) {
+      var side = state.soreRegions && state.soreRegions[r.id];
+      if (!side) return;
+      if (r.bilateral && side) out.push(r.label + " (" + side + ")");
+      else out.push(r.label);
+    });
+    return out;
+  }
+
+  function applyStaticI18n() {
+    var langBtn = document.getElementById("btn-lang");
+    if (langBtn) langBtn.textContent = (state.lang === "en") ? "EN" : "DE";
+    var demoEl = document.getElementById("demo-banner");
+    if (demoEl) demoEl.innerHTML = tr("demoBanner");
+    var qBtn = document.getElementById("btn-retry-queue");
+    if (qBtn) qBtn.textContent = tr("queueSend");
+    var chgBtn = document.getElementById("btn-change-me");
+    if (chgBtn) chgBtn.textContent = tr("changeBtn");
+    var srch = document.getElementById("in-roster-search");
+    if (srch) srch.setAttribute("placeholder", tr("searchPh"));
+    var athHdrLbl = document.querySelector("#ath-card .w-lbl");
+    if (athHdrLbl) athHdrLbl.textContent = tr("athLbl");
+    var wHdr = document.querySelector("#tab-wellness .sec-hdr > span");
+    if (wHdr) wHdr.textContent = tr("wellTitle");
+    var wDone = document.getElementById("w-done-pill");
+    if (wDone) wDone.textContent = tr("wellDone");
+    var tHdr = document.querySelector("#tab-training .sec-hdr > span");
+    if (tHdr) tHdr.textContent = tr("trainTitle");
+    var tEmpty = document.getElementById("t-empty-box");
+    if (tEmpty) tEmpty.textContent = tr("trainEmpty");
+    var tHint = document.querySelector("#t-ex-wrap > div");
+    if (tHint) tHint.innerHTML = tr("trainHint");
+    var tRpeTitle = document.querySelector("#t-rpe-grid") ? document.querySelector("#t-rpe-grid").previousElementSibling.querySelector(".w-lbl") : null;
+    if (tRpeTitle) tRpeTitle.textContent = tr("trainRpeLbl");
+    var sHdr = document.querySelector("#tab-srpe .sec-hdr > span");
+    if (sHdr) sHdr.textContent = tr("srpeTitle");
+    var sPlLbl = document.querySelector("#s-planned-wrap > .w-lbl");
+    if (sPlLbl) sPlLbl.textContent = tr("srpePlannedLbl");
+    var sEmpty = document.getElementById("s-empty-box");
+    if (sEmpty) sEmpty.textContent = tr("srpeEmpty");
+    var exBtnSp = document.querySelector("#btn-toggle-extra > span");
+    if (exBtnSp) exBtnSp.textContent = tr("srpeExtraBtn");
+    var sTypeLbl = document.querySelector("#s-extra-wrap > .w-lbl");
+    if (sTypeLbl) sTypeLbl.textContent = tr("srpeTypeLbl");
+    var stMap = { "Zusatz/Reha": "srpeTypeExtra", "Team/Sport": "srpeTypeTeam", "S&C": "srpeTypeSc", "Spiel": "srpeTypeGame" };
+    document.querySelectorAll("#s-type-grid [data-stype]").forEach(function(b) {
+      var k = stMap[b.getAttribute("data-stype")];
+      if (k) b.textContent = tr(k);
+    });
+    var sRpeTitle = document.querySelector("#s-rpe-grid") ? document.querySelector("#s-rpe-grid").previousElementSibling.querySelector(".w-lbl") : null;
+    if (sRpeTitle) sRpeTitle.textContent = tr("srpeExertion");
+    var pTitle = document.querySelector("#btn-toggle-pain > span");
+    if (pTitle) pTitle.textContent = tr("painTitle");
+    var pHint = document.querySelector("#pain-panel > div");
+    if (pHint) pHint.innerHTML = tr("painHint");
+    var bTitles = document.querySelectorAll(".body-title");
+    if (bTitles[0]) bTitles[0].textContent = tr("painFront");
+    if (bTitles[1]) bTitles[1].textContent = tr("painBack");
+    var noteLbl = document.querySelector('label[for="in-note"]');
+    if (noteLbl) noteLbl.textContent = tr("noteLbl");
+    var noteIn = document.getElementById("in-note");
+    if (noteIn) noteIn.setAttribute("placeholder", tr("notePh"));
+    var dOther = document.getElementById("btn-done-other");
+    if (dOther) dOther.textContent = tr("doneOther");
+    var dNew = document.getElementById("btn-done-new");
+    if (dNew) dNew.textContent = tr("doneNew");
+  }
+
   function renderWellnessRows() {
     var box = document.getElementById("w-rows");
+    var showSoreBox = state.wellness.soreness > 0 && state.wellness.soreness <= 2;
+    if (!showSoreBox) state.soreRegions = {};
     box.innerHTML = WELL_ITEMS.map(function(it) {
+      var wm = getWellMeta(it);
       var cur = state.wellness[it.key] || 0;
       var btns = "";
       for (var v = 1; v <= 5; v++) {
         var cls = "tap-btn" + (cur === v ? (" w-active-" + v) : "");
         btns += '<button type="button" class="' + cls + '" data-wk="' + it.key + '" data-wv="' + v + '">' + v + '</button>';
       }
+      var soreHtml = "";
+      if (it.key === "soreness" && showSoreBox) {
+        var chips = SORE_REGIONS.map(function(r) {
+          var isSel = Boolean(state.soreRegions[r.id]);
+          return '<button type="button" class="sr-chip' + (isSel ? ' active' : '') + '" data-sr-pick="' + r.id + '">' + esc(getSoreLabel(r)) + '</button>';
+        }).join("");
+        var sideRows = SORE_REGIONS.filter(function(r) { return r.bilateral && state.soreRegions[r.id]; }).map(function(r) {
+          var curSide = state.soreRegions[r.id];
+          return '<div class="sr-side-row">' +
+            '<span class="sr-side-lbl">' + esc(getSoreLabel(r)) + '</span>' +
+            '<div class="sr-side-grp">' +
+              ["L", "R", "Beide"].map(function(sd) {
+                return '<button type="button" class="sr-side-btn' + (curSide === sd ? ' active' : '') + '" data-sr-side="' + r.id + ':' + sd + '">' + esc(getSideLabel(sd)) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>';
+        }).join("");
+        soreHtml = '<div id="well-sore-regions" class="sr-box">' +
+          '<div class="sr-hdr">' + esc(tr("wellSoreHdr")) + '</div>' +
+          '<div class="sr-chip-grid">' + chips + '</div>' +
+          (sideRows ? ('<div class="sr-side-list">' + sideRows + '</div>') : '') +
+        '</div>';
+      }
       return '<div class="w-row">' +
-        '<div class="w-lbl-line"><span class="w-lbl">' + esc(it.label) + '</span><span class="w-anc">1 ' + esc(it.lo) + ' ↔ 5 ' + esc(it.hi) + '</span></div>' +
+        '<div class="w-lbl-line"><span class="w-lbl">' + esc(wm.label) + '</span><span class="w-anc">1 ' + esc(wm.lo) + ' ↔ 5 ' + esc(wm.hi) + '</span></div>' +
         '<div class="btn-grid-5">' + btns + '</div>' +
+        soreHtml +
       '</div>';
     }).join("");
     box.querySelectorAll("[data-wk]").forEach(function(btn) {
@@ -824,6 +1249,24 @@ html, body {
         state.wellness[btn.getAttribute("data-wk")] = Number(btn.getAttribute("data-wv"));
         renderWellnessRows();
         clearError();
+      });
+    });
+    box.querySelectorAll("[data-sr-pick]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var id = btn.getAttribute("data-sr-pick");
+        if (state.soreRegions[id]) delete state.soreRegions[id];
+        else {
+          var meta = SORE_REGIONS.find(function(r) { return r.id === id; });
+          state.soreRegions[id] = (meta && meta.bilateral) ? "Beide" : "Mitte";
+        }
+        renderWellnessRows();
+      });
+    });
+    box.querySelectorAll("[data-sr-side]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var pts = btn.getAttribute("data-sr-side").split(":");
+        state.soreRegions[pts[0]] = pts[1];
+        renderWellnessRows();
       });
     });
     var sum = 0, complete = true;
@@ -921,7 +1364,7 @@ html, body {
     var html = "";
     for (var v = 1; v <= 10; v++) {
       html += '<button type="button" class="tap-btn' + (state.srpe.rpe === v ? ' active' : '') + '" data-rpe="' + v + '">' +
-        '<span>' + v + '</span><span class="sub">' + esc(RPE_LABELS[v].split(" ")[0]) + '</span></button>';
+        '<span>' + v + '</span><span class="sub">' + esc(getRpeShortLabel(v)) + '</span></button>';
     }
     box.innerHTML = html;
     box.querySelectorAll("[data-rpe]").forEach(function(btn) {
@@ -932,7 +1375,7 @@ html, body {
       });
     });
     var lbl = document.getElementById("s-rpe-lbl");
-    lbl.textContent = state.srpe.rpe ? (state.srpe.rpe + " · " + RPE_LABELS[state.srpe.rpe]) : "1 Sehr leicht ↔ 10 Max";
+    lbl.textContent = state.srpe.rpe ? (state.srpe.rpe + " · " + getRpeLabel(state.srpe.rpe)) : tr("rpeScale");
   }
 
   function stickFigureBaseSvg() {
@@ -976,11 +1419,11 @@ html, body {
     var keys = Object.keys(state.pain);
     var pill = document.getElementById("pain-count-pill");
     if (!keys.length) {
-      pill.textContent = "Keine";
+      pill.textContent = tr("painNone");
       pill.className = "pill";
     } else {
       var hasSevere = keys.some(function(k) { return state.pain[k] === 2; });
-      pill.textContent = keys.length + (keys.length === 1 ? " Stelle" : " Stellen");
+      pill.textContent = keys.length + " " + (keys.length === 1 ? tr("painOne") : tr("painMany"));
       pill.className = "pill " + (hasSevere ? "bad" : "warn");
     }
     var panel = document.getElementById("pain-panel");
@@ -992,7 +1435,7 @@ html, body {
     tagsEl.innerHTML = keys.map(function(k) {
       var sev = state.pain[k];
       return '<button type="button" class="pain-tag sev-' + sev + '" data-rm-spot="' + k + '">' +
-        esc(ALL_SPOTS_MAP[k] || k) + ' · ' + (sev === 2 ? 'Stark' : 'Leicht') + ' ✕</button>';
+        esc(getSpotLabel(k)) + ' · ' + (sev === 2 ? tr("painSevere") : tr("painMild")) + ' ✕</button>';
     }).join("");
     tagsEl.querySelectorAll("[data-rm-spot]").forEach(function(b) {
       b.addEventListener("click", function() {
@@ -1013,8 +1456,8 @@ html, body {
       b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
     });
     document.getElementById("btn-submit").textContent = isW
-      ? "AM Wellness senden"
-      : (isT ? "Training abschließen" : "PM sRPE senden");
+      ? tr("submitWell")
+      : (isT ? tr("submitTrain") : tr("submitSrpe"));
   }
 
   function mroundVal(val, step) {
@@ -1083,7 +1526,7 @@ html, body {
     var html = "";
     for (var v = 1; v <= 10; v++) {
       html += '<button type="button" class="tap-btn' + (state.training.rpe === v ? ' active' : '') + '" data-trpe="' + v + '">' +
-        '<span>' + v + '</span><span class="sub">' + esc(RPE_LABELS[v].split(" ")[0]) + '</span></button>';
+        '<span>' + v + '</span><span class="sub">' + esc(getRpeShortLabel(v)) + '</span></button>';
     }
     box.innerHTML = html;
     box.querySelectorAll("[data-trpe]").forEach(function(btn) {
@@ -1094,7 +1537,35 @@ html, body {
       });
     });
     var lbl = document.getElementById("t-rpe-lbl");
-    if (lbl) lbl.textContent = state.training.rpe ? (state.training.rpe + " · " + RPE_LABELS[state.training.rpe]) : "1 Sehr leicht ↔ 10 Max";
+    if (lbl) lbl.textContent = state.training.rpe ? (state.training.rpe + " · " + getRpeLabel(state.training.rpe)) : tr("rpeScale");
+  }
+
+  function getCoachOverridesForSelected(sel, ath) {
+    if (!sel || !ath || !ath.name || !sel.athleteOverrides || typeof sel.athleteOverrides !== "object") return {};
+    var map = sel.athleteOverrides[ath.name];
+    return (map && typeof map === "object") ? map : {};
+  }
+
+  function seedTrainingCoachOverrides(sel, ath) {
+    var seedKey = state.date + "|" + (sel ? sel.key : "") + "|" + (ath ? ath.name : "");
+    if (state.training._seededKey === seedKey) return;
+    state.training._seededKey = seedKey;
+    var nextOv = {};
+    var coachMap = getCoachOverridesForSelected(sel, ath);
+    Object.keys(coachMap).forEach(function(k) {
+      var co = coachMap[k];
+      if (!co || (co.status !== "modified" && co.status !== "swapped" && co.status !== "skipped")) return;
+      nextOv[k] = {
+        status: co.status,
+        sets: co.sets,
+        reps: co.reps,
+        loadKg: co.loadKg,
+        swapName: co.swapName || "",
+        note: co.note || ""
+      };
+    });
+    state.training.overrides = nextOv;
+    state.training.openMap = {};
   }
 
   function renderTrainingTab() {
@@ -1110,7 +1581,7 @@ html, body {
       listEl.innerHTML = "";
       emptyEl.classList.remove("hidden");
       wrapEl.classList.add("hidden");
-      statusPill.textContent = "Kein Plan";
+      statusPill.textContent = tr("trainNoPlan");
       statusPill.className = "pill";
       return;
     }
@@ -1125,10 +1596,10 @@ html, body {
       var dVal = done["train:" + it.key];
       return '<button type="button" class="sess-card' + (isAct ? ' active' : '') + '" data-pick-tsess="' + esc(it.key) + '">' +
         '<div class="sess-card-left">' +
-          '<div class="sess-meta">' + esc(it.time ? ("Athletik · " + it.time) : "Athletik") + '</div>' +
+          '<div class="sess-meta">' + esc(it.time ? (tr("athletikMeta") + " · " + it.time) : tr("athletikMeta")) + '</div>' +
           '<div class="sess-title">' + esc(it.title) + '</div>' +
         '</div>' +
-        (dVal ? '<span class="sess-badge num">✓ Gesendet</span>' : '') +
+        (dVal ? '<span class="sess-badge num">' + esc(tr("sentBadge")) + '</span>' : '') +
       '</button>';
     }).join("");
     listEl.querySelectorAll("[data-pick-tsess]").forEach(function(b) {
@@ -1141,6 +1612,8 @@ html, body {
     });
 
     var ath = getFullSelectedAthlete();
+    seedTrainingCoachOverrides(sel, ath);
+    var coachMap = getCoachOverridesForSelected(sel, ath);
     var exs = (sel && Array.isArray(sel.exercises)) ? sel.exercises : [];
     var ovCount = 0;
     Object.keys(state.training.overrides).forEach(function(k) {
@@ -1148,57 +1621,80 @@ html, body {
       if (o && o.status && o.status !== "as_planned") ovCount++;
     });
     if (statusPill) {
-      statusPill.textContent = ovCount > 0 ? (ovCount + " angepasst") : "Wie geplant";
+      statusPill.textContent = ovCount > 0 ? (ovCount + " " + tr("trainAdjusted")) : tr("trainAsPlan");
       statusPill.className = "pill " + (ovCount > 0 ? "warn" : "ok");
     }
 
     if (!exs.length) {
-      exListEl.innerHTML = '<div class="empty-sess">Für diese Einheit sind noch keine Übungen hinterlegt.</div>';
+      exListEl.innerHTML = '<div class="empty-sess">' + esc(tr("trainNoEx")) + '</div>';
       renderTrainingRpeGrid();
       return;
     }
 
     exListEl.innerHTML = exs.map(function(ex, idx) {
       var k = String(ex.exIdx !== undefined ? ex.exIdx : idx);
+      var coachOv = coachMap[k] || null;
       var ov = state.training.overrides[k] || { status: "as_planned" };
       var st = ov.status || "as_planned";
       var isOpen = Boolean(state.training.openMap[k]);
       var tgt = calcAthleteTarget(ex, ath);
-      var sollTxt = (ex.sets || "—") + "×" + (ex.reps || "—") + " · " + tgt.text;
-      var pillTxt = st === "skipped" ? "✕ Skip" : (st === "swapped" ? "⇄ Tausch" : (st === "modified" ? "~ Mod" : "✓ Plan"));
-      var pillCls = st === "skipped" ? "bad" : (st !== "as_planned" ? "warn" : "ok");
       var sVal = ov.sets !== undefined ? ov.sets : (ex.sets || "");
       var rVal = ov.reps !== undefined ? ov.reps : (ex.reps || "");
       var kgVal = ov.loadKg !== undefined ? ov.loadKg : (tgt.loadKg > 0 ? tgt.loadKg : "");
+      var effTitle = (st === "swapped" && ov.swapName) ? ov.swapName : ex.exercise;
+      var swapHint = (st === "swapped" && ov.swapName) ? (' <span style="font-weight:500;color:var(--ink-muted);font-size:11px;">(' + esc(tr("trainInsteadOf")) + ' ' + esc(ex.exercise) + ')</span>') : '';
+      var sollLoadTxt = (ov.loadKg !== undefined && ov.loadKg !== null && ov.loadKg !== "") ? (ov.loadKg + " kg") : tgt.text;
+      var sollTxt = (st === "skipped")
+        ? (coachOv ? tr("trainSkipCoach") : tr("trainSkipped"))
+        : ((sVal || "—") + "×" + (rVal || "—") + " · " + sollLoadTxt);
+      var pillTxt = st === "skipped" ? "✕ Skip" : (st === "swapped" ? ("⇄ " + tr("trainStSwap")) : (st === "modified" ? "~ Mod" : "✓ Plan"));
+      var pillCls = st === "skipped" ? "bad" : (st !== "as_planned" ? "warn" : "ok");
+      var coachBadgeHtml = coachOv ? ('<div class="ex-coach-badge">' + esc(tr("trainCoachBadge")) + '</div>') : '';
+      var coachNoteHtml = (coachOv && coachOv.note) ? ('<div class="ex-coach-note"><b>' + esc(tr("trainCoachLbl")) + ':</b> ' + esc(coachOv.note) + '</div>') : '';
+      var lastMap = (ath && ath.lastLifts && typeof ath.lastLifts === "object") ? ath.lastLifts : null;
+      var lastRec = lastMap ? lastMap[String(effTitle || ex.exercise || "").trim().toLowerCase()] : null;
+      var lastHintHtml = "";
+      if (lastRec && lastRec.date !== state.date) {
+        var lSr = ((lastRec.sets || "") && (lastRec.reps || "")) ? (lastRec.sets + "×" + lastRec.reps) : (lastRec.sets || lastRec.reps || "");
+        var lLoad = lastRec.loadKg > 0 ? (lastRec.loadKg + " kg") : (lastRec.loadText || "");
+        var lTxt = lSr && lLoad ? (lSr + " @ " + lLoad) : (lSr || lLoad);
+        if (lTxt) {
+          var lDt = fmtShortDateDE(lastRec.date);
+          lastHintHtml = '<div class="ex-last-hint num">' + esc(tr("trainLast")) + (lDt ? (' ' + esc(lDt)) : '') + ': ' + esc(lTxt) + '</div>';
+        }
+      }
 
       return '<div class="ex-card' + (st === "skipped" ? ' is-skipped' : (st !== "as_planned" ? ' is-override' : '')) + '">' +
         '<div class="ex-card-top">' +
           '<div style="min-width:0;flex:1;">' +
-            '<div class="ex-card-title">' + (ex.block ? (esc(ex.block) + " · ") : "") + esc(ex.exercise) + '</div>' +
-            '<div class="ex-card-soll num">Soll: ' + esc(sollTxt) + '</div>' +
+            '<div class="ex-card-title">' + (ex.block ? (esc(ex.block) + " · ") : "") + esc(effTitle) + swapHint + '</div>' +
+            '<div class="ex-card-soll num">' + esc(tr("trainTarget")) + ': ' + esc(sollTxt) + '</div>' +
+            lastHintHtml +
+            coachBadgeHtml +
           '</div>' +
           '<div class="ex-card-acts">' +
-            '<span class="pill ' + pillCls + '">' + pillTxt + '</span>' +
-            '<button type="button" class="icon-btn" style="height:30px;padding:0 8px;font-size:11px;" data-tex-toggle="' + esc(k) + '">' + (isOpen ? 'Zu' : 'Anpassen') + '</button>' +
+            '<span class="pill ' + pillCls + '">' + esc(pillTxt) + '</span>' +
+            '<button type="button" class="icon-btn" style="height:30px;padding:0 8px;font-size:11px;" data-tex-toggle="' + esc(k) + '">' + esc(isOpen ? tr("trainClose") : tr("trainModify")) + '</button>' +
           '</div>' +
         '</div>' +
+        coachNoteHtml +
         (isOpen ? (
           '<div class="ex-edit-box">' +
             '<div class="ex-st-row">' +
-              '<button type="button" class="ex-st-btn' + (st === "as_planned" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':as_planned">Plan</button>' +
-              '<button type="button" class="ex-st-btn' + (st === "modified" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':modified">Mod</button>' +
-              '<button type="button" class="ex-st-btn' + (st === "swapped" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':swapped">Tausch</button>' +
-              '<button type="button" class="ex-st-btn' + (st === "skipped" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':skipped">Skip</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "as_planned" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':as_planned">' + esc(tr("trainStPlan")) + '</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "modified" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':modified">' + esc(tr("trainStMod")) + '</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "swapped" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':swapped">' + esc(tr("trainStSwap")) + '</button>' +
+              '<button type="button" class="ex-st-btn' + (st === "skipped" ? ' active' : '') + '" data-tex-st="' + esc(k) + ':skipped">' + esc(tr("trainStSkip")) + '</button>' +
             '</div>' +
             (st !== "skipped" ? (
               '<div class="ex-edit-grid">' +
-                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">Sätze<input type="number" class="ex-mini-in num" inputmode="numeric" data-tex-sets="' + esc(k) + '" value="' + esc(String(sVal)) + '"></label>' +
-                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">Wdh<input type="text" class="ex-mini-in num" data-tex-reps="' + esc(k) + '" value="' + esc(String(rVal)) + '"></label>' +
-                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">Ist kg<input type="number" class="ex-mini-in num" inputmode="decimal" step="0.5" data-tex-kg="' + esc(k) + '" value="' + esc(String(kgVal)) + '"></label>' +
+                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">' + esc(tr("trainSets")) + '<input type="number" class="ex-mini-in num" inputmode="numeric" data-tex-sets="' + esc(k) + '" value="' + esc(String(sVal)) + '"></label>' +
+                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">' + esc(tr("trainReps")) + '<input type="text" class="ex-mini-in num" data-tex-reps="' + esc(k) + '" value="' + esc(String(rVal)) + '"></label>' +
+                '<label style="font-size:10px;font-weight:800;color:var(--ink-muted);">' + esc(tr("trainActualKg")) + '<input type="number" class="ex-mini-in num" inputmode="decimal" step="0.5" data-tex-kg="' + esc(k) + '" value="' + esc(String(kgVal)) + '"></label>' +
               '</div>'
             ) : '') +
-            (st === "swapped" ? ('<input type="text" class="in-txt" style="height:38px;" data-tex-swap="' + esc(k) + '" value="' + esc(ov.swapName || "") + '" placeholder="Ersatz-Übung...">') : '') +
-            '<input type="text" class="in-txt" style="height:38px;" data-tex-note="' + esc(k) + '" value="' + esc(ov.note || "") + '" placeholder="Kurze Notiz (optional)...">' +
+            (st === "swapped" ? ('<input type="text" class="in-txt" style="height:38px;" data-tex-swap="' + esc(k) + '" value="' + esc(ov.swapName || "") + '" placeholder="' + esc(tr("trainSwapPh")) + '">') : '') +
+            '<input type="text" class="in-txt" style="height:38px;" data-tex-note="' + esc(k) + '" value="' + esc(ov.note || "") + '" placeholder="' + esc(tr("trainNotePh")) + '">' +
           '</div>'
         ) : '') +
       '</div>';
@@ -1284,6 +1780,12 @@ html, body {
       payload.soreness = state.wellness.soreness;
       payload.stress = state.wellness.stress;
       payload.mood = state.wellness.mood;
+      var srTags = formatSoreRegionTags();
+      if (srTags.length) {
+        payload.sorenessRegions = srTags;
+        var srPrefix = "Beschwerden: " + srTags.join(", ");
+        payload.note = payload.note ? (srPrefix + " · " + payload.note) : srPrefix;
+      }
     } else if (state.tab === "training") {
       var tSess = getSelectedTrainingSession();
       payload.sessionKey = tSess ? tSess.key : "";
@@ -1293,6 +1795,7 @@ html, body {
       payload.rpe = state.training.rpe || 0;
       payload.exerciseOverrides = [];
       Object.keys(state.training.overrides).forEach(function(k) {
+        if (!/^\d{1,2}$/.test(k)) return;
         var o = state.training.overrides[k];
         if (!o || (o.status !== "modified" && o.status !== "swapped" && o.status !== "skipped")) return;
         payload.exerciseOverrides.push({
@@ -1385,36 +1888,36 @@ html, body {
   function submitForm() {
     clearError();
     if (!state.selectedAthlete || !state.selectedAthlete.name) {
-      showError("Bitte zuerst deinen Namen aus der Liste wählen.");
+      showError(tr("errPickAth"));
       return;
     }
     if (state.tab === "wellness") {
       var missing = WELL_ITEMS.some(function(it) { return !state.wellness[it.key]; });
-      if (missing) { showError("Bitte alle 5 Wellness-Werte (1–5) antippen."); return; }
+      if (missing) { showError(tr("errWell")); return; }
     } else if (state.tab === "training") {
       if (!getSelectedTrainingSession()) {
-        showError("Keine geplante Athletik-Einheit für diesen Tag.");
+        showError(tr("errNoSc"));
         return;
       }
     } else {
       var selCheck = getSelectedSession();
       if (!selCheck && !state.srpe.manualMode) {
-        showError("Bitte eine geplante Einheit oder eine Zusatz-Einheit auswählen.");
+        showError(tr("errPickSess"));
         return;
       }
-      if (!state.srpe.rpe) { showError("Bitte deinen sRPE-Wert (1–10) antippen."); return; }
+      if (!state.srpe.rpe) { showError(tr("errRpe")); return; }
     }
 
     var payload = buildPayload();
     if (isDemo) {
       downloadJsonFile(payload.fileName, payload);
-      showDoneScreen(payload, "JSON gespeichert (Vorschau)");
+      showDoneScreen(payload, tr("doneDemo"));
       return;
     }
 
     var btn = document.getElementById("btn-submit");
     btn.disabled = true;
-    btn.textContent = "Wird gesendet...";
+    btn.textContent = tr("sending");
     fetch(apiUrl + "/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1422,17 +1925,17 @@ html, body {
     }).then(function(res) {
       return res.json().then(function(data) {
         if (!res.ok || !data.ok) throw new Error(data.error || ("HTTP " + res.status));
-        showDoneScreen(payload, "✓ Erfolgreich gesendet!");
+        showDoneScreen(payload, tr("doneOk"));
       });
     }).catch(function(err) {
       var msg = String((err && err.message) || err);
       if (/invalid team code|unknown team/i.test(msg)) {
-        showError("Fehler: " + msg + " — bitte Link beim Coach prüfen.");
+        showError("Fehler: " + msg);
       } else {
         var q = loadQueue();
         q.push(payload);
         saveQueue(q);
-        showDoneScreen(payload, "Offline gespeichert (sendet automatisch)");
+        showDoneScreen(payload, tr("doneOffline"));
       }
     }).finally(function() {
       btn.disabled = false;
@@ -1468,10 +1971,19 @@ html, body {
         state.logoDataUri = data.logoDataUri || "";
         state.roster = Array.isArray(data.roster) ? data.roster : [];
         state.schedule = (data.schedule && typeof data.schedule === "object") ? data.schedule : {};
+        if (!hasExplicitLang && (data.defaultLang === "en" || data.defaultLang === "de")) {
+          state.lang = data.defaultLang;
+        }
         try { localStorage.setItem(CFG_KEY, JSON.stringify(data)); } catch (_e) {}
+        applyStaticI18n();
         renderHeader();
         renderRoster();
+        renderWellnessRows();
+        renderTrainingTab();
         renderPlannedSessions();
+        renderRpeGrid();
+        renderPainSection();
+        renderTab();
       });
     }).catch(function(err) {
       if (!state.roster.length) {
@@ -1497,6 +2009,19 @@ html, body {
       renderTrainingTab();
       renderPlannedSessions();
     }
+  });
+  document.getElementById("btn-lang").addEventListener("click", function() {
+    state.lang = state.lang === "en" ? "de" : "en";
+    hasExplicitLang = true;
+    try { localStorage.setItem(LANG_KEY, state.lang); } catch (_e) {}
+    applyStaticI18n();
+    renderHeader();
+    renderWellnessRows();
+    renderTrainingTab();
+    renderPlannedSessions();
+    renderRpeGrid();
+    renderPainSection();
+    renderTab();
   });
   document.getElementById("btn-theme").addEventListener("click", function() {
     applyTheme(!document.documentElement.classList.contains("dark-mode"));
@@ -1573,6 +2098,7 @@ html, body {
     if (meSaved && meSaved.name) state.selectedAthlete = meSaved;
   } catch (_e) {}
 
+  applyStaticI18n();
   renderHeader();
   renderRoster();
   renderTab();
