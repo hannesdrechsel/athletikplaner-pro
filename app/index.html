@@ -661,12 +661,9 @@ html.dark-mode .diag-spark-svg.is-flat .spark-dot-last { fill: #94A3B8; }@media 
             <div class="csel-hdr"><span>Backup &amp; Daten</span></div>
             <div class="csel-hdr" id="backup-last-meta" style="font-weight:500;text-transform:none;letter-spacing:0;border-bottom:1px solid var(--border);">Noch kein Backup erstellt</div>
             <button class="tools-menu-item" id="btn-export-json">JSON Backup exportieren</button>
-            <button class="tools-menu-item" id="btn-import-json">JSON Projekt laden</button>
-            <button class="tools-menu-item" id="btn-export-csv">Aktive Ansicht als CSV</button>
-            <button class="tools-menu-item" id="btn-open-onboarding">Einrichtungs-Assistent</button>
+            <button class="tools-menu-item" id="btn-import-json">JSON Backup laden</button>
             <div class="tools-menu-sep"></div>
-            <button class="tools-menu-item" id="btn-reset-league" title="Aktive Saison zurücksetzen">Saison-Plan zurücksetzen</button>
-            <button class="tools-menu-item danger" id="btn-clear-all">Alle Eingaben leeren</button>
+            <button class="tools-menu-item danger" id="btn-reset-league" title="Aktive Saison zurücksetzen">Saison zurücksetzen</button>
             <div class="tools-menu-sep"></div>
             <button class="tools-menu-item" id="btn-open-alpha-welcome" title="App-Info &amp; Installation anzeigen">App-Info · <span id="backup-ver-label" class="num"></span></button>
           </div>
@@ -7433,7 +7430,7 @@ return String(s)
 .replace(/\u0000/g, "\\")
 .trim();
 }
-function parseIcsDateValue(val, paramStr) {
+function parseIcsDateValue(val, paramStr, tzName) {
 var clean = String(val || "").trim();
 var p2 = function(n) { return (n < 10 ? "0" : "") + n; };
 var mDate = /^(\d{4})(\d{2})(\d{2})$/.exec(clean);
@@ -7446,6 +7443,26 @@ var yr = Number(mDt[1]), mo = Number(mDt[2]), dy = Number(mDt[3]);
 var hh = Number(mDt[4]), mi = Number(mDt[5]);
 if (mDt[7]) {
 var utcD = new Date(Date.UTC(yr, mo - 1, dy, hh, mi, 0));
+var effTz = String(tzName || "").trim();
+if (effTz && typeof Intl !== "undefined" && Intl.DateTimeFormat) {
+try {
+var parts = new Intl.DateTimeFormat("en-CA", {
+timeZone: effTz,
+year: "numeric", month: "2-digit", day: "2-digit",
+hour: "2-digit", minute: "2-digit", hour12: false
+}).formatToParts(utcD);
+var mp = {};
+for (var pi = 0; pi < parts.length; pi++) mp[parts[pi].type] = parts[pi].value;
+var hr = mp.hour === "24" ? "00" : mp.hour;
+if (mp.year && mp.month && mp.day) {
+return {
+date: mp.year + "-" + mp.month + "-" + mp.day,
+time: (hr || "00") + ":" + (mp.minute || "00"),
+allDay: false
+};
+}
+} catch (e) {}
+}
 return {
 date: utcD.getFullYear() + "-" + p2(utcD.getMonth() + 1) + "-" + p2(utcD.getDate()),
 time: p2(utcD.getHours()) + ":" + p2(utcD.getMinutes()),
@@ -7530,16 +7547,28 @@ function detectHomeAwayFromSummary(summary, clubName) {
 var club = String(clubName || "").trim().toLowerCase();
 var s = String(summary || "").trim();
 if (!club || !s) return "";
+var clubStop = { hc: 1, ec: 1, ev: 1, sc: 1, sv: 1, fc: 1, ehc: 1, erc: 1, vfl: 1, tsv: 1, team: 1, club: 1, the: 1, ice: 1, hockey: 1 };
+var matchClub = function(side) {
+var low = String(side || "").toLowerCase();
+if (low.indexOf(club) !== -1) return true;
+var words = club.split(/[\s\-_\/]+/).filter(function(w) { return w.length >= 4 && !clubStop[w]; });
+if (words.length >= 2) {
+var nick = words[words.length - 1];
+var re = new RegExp("\\b" + nick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+if (re.test(low)) return true;
+}
+return false;
+};
 var atParts = s.split(/\s+@\s+/i);
 if (atParts.length >= 2) {
-if (atParts[0].toLowerCase().indexOf(club) !== -1) return "A";
-if (atParts[1].toLowerCase().indexOf(club) !== -1) return "H";
+if (matchClub(atParts[0])) return "A";
+if (matchClub(atParts[1])) return "H";
 }
 var cleanS = s.replace(/^[^:]{2,28}:\s+/, "");
 var parts = cleanS.split(/\s+vs\.?\s+|\s+[-–:]\s+/i);
 if (parts.length < 2) return "";
-if (parts[0].toLowerCase().indexOf(club) !== -1) return "H";
-if (parts[1].toLowerCase().indexOf(club) !== -1) return "A";
+if (matchClub(parts[0])) return "H";
+if (matchClub(parts[1])) return "A";
 return "";
 }
 function parseIcsCalendarText(rawText, opts) {
@@ -7549,6 +7578,15 @@ var events = [];
 var errors = [];
 var inEv = false;
 var cur = null;
+var calTz = String(o.timeZone || "").trim();
+if (!calTz) {
+for (var ti = 0; ti < lines.length; ti++) {
+var tln = lines[ti].trim();
+if (/^BEGIN:VEVENT$/i.test(tln)) break;
+var tm = /^X-WR-TIMEZONE:(.+)$/i.exec(tln);
+if (tm) { calTz = unescapeIcsText(tm[1]).trim(); break; }
+}
+}
 for (var i = 0; i < lines.length; i++) {
 var ln = lines[i].trim();
 if (!ln) continue;
@@ -7556,7 +7594,7 @@ if (ln.toUpperCase() === "BEGIN:VEVENT") { inEv = true; cur = {}; continue; }
 if (ln.toUpperCase() === "END:VEVENT") {
 inEv = false;
 if (cur && cur.dtStart) {
-var dtObj = parseIcsDateValue(cur.dtStart.val, cur.dtStart.params);
+var dtObj = parseIcsDateValue(cur.dtStart.val, cur.dtStart.params, calTz);
 if (dtObj && dtObj.date) {
 var title = unescapeIcsText(cur.summary || "Termin");
 var desc = unescapeIcsText(cur.description || "");
