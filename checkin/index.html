@@ -10,34 +10,35 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNSIgZmlsbD0iIzBGMTcyQSIvPgogIDxwYXRoIGQ9Ik0xNyAyNy41IEwzMiAxMy41IEw0NyAyNy41IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTcgMzkgTDMyIDI1IEw0NyAzOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjUuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTE3IDUwLjUgTDMyIDM2LjUgTDQ3IDUwLjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y5NzMxNiIgc3Ryb2tlLXdpZHRoPSI1LjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K">
 <style>
 :root {
-  --bg: #F6F8FB;
+  --bg: #F4F6FA;
   --card: #FFFFFF;
   --surface: #F1F5F9;
   --ink: #0F172A;
   --ink-sub: #334155;
   --ink-muted: #64748B;
-  --border: #1E293B;
+  --border: #0F172A;
   --border-subtle: #CBD5E1;
-  --accent: #0F172A;
+  --accent: #059669;
   --accent-fg: #FFFFFF;
-  --sh: rgba(15, 23, 42, 0.16);
+  --sh: rgba(15, 23, 42, 0.22);
   --ok-bg: #ECFDF5; --ok-bd: #059669; --ok-fg: #065F46;
   --warn-bg: #FFFBEB; --warn-bd: #D97706; --warn-fg: #92400E;
   --bad-bg: #FEF2F2; --bad-bd: #DC2626; --bad-fg: #991B1B;
   --font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --font-metric: "Avenir Next", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 html.dark-mode {
-  --bg: #090909;
-  --card: #141416;
-  --surface: #1D1D21;
+  --bg: #09090B;
+  --card: #111114;
+  --surface: #18181B;
   --ink: #F4F4F5;
   --ink-sub: #D4D4D8;
   --ink-muted: #A1A1AA;
-  --border: rgba(244, 244, 245, 0.24);
-  --border-subtle: rgba(244, 244, 245, 0.14);
-  --accent: #60A5FA;
-  --accent-fg: #0B0D11;
+  --border: #3F3F46;
+  --border-subtle: #27272A;
+  --accent: #10B981;
+  --accent-fg: #052E16;
   --sh: #000000;
   --ok-bg: rgba(16, 185, 129, 0.16); --ok-bd: #34D399; --ok-fg: #A7F3D0;
   --warn-bg: rgba(245, 158, 11, 0.16); --warn-bd: #FBBF24; --warn-fg: #FDE68A;
@@ -194,7 +195,7 @@ html, body {
   cursor: pointer; border-radius: 0;
 }
 .sr-chip.active {
-  background: var(--warn-bd); border-color: var(--warn-bd); color: #FFFFFF;
+  background: var(--ink); border-color: var(--ink); color: var(--card);
 }
 .sr-side-list {
   display: flex; flex-direction: column; gap: 5px;
@@ -383,10 +384,25 @@ html, body {
 .submit-btn {
   width: 100%; min-height: clamp(48px, 13vw, 56px); padding: 12px 16px;
   border: 1.5px solid var(--border); border-radius: 0;
-  background: var(--accent); color: var(--accent-fg);
-  box-shadow: 2px 2px 0 var(--sh);
+  background: var(--ink); color: var(--card);
+  box-shadow: 3px 3px 0 var(--sh);
   font-family: var(--font-display); font-size: clamp(15px, 4.2vw, 17px); font-weight: 800;
   cursor: pointer; letter-spacing: 0.01em;
+}
+.tac-readout {
+  font-family: var(--font-metric);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tac-readout span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-left: 1px;
 }
 .submit-btn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
 .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
@@ -405,6 +421,32 @@ html, body {
   font-size: 24px; font-weight: 900;
 }
 .hidden { display: none !important; }
+/* ── Wave 1: Tactile micro-motion ── */
+.tab-btn,
+.score-btn,
+.sore-chip,
+.icon-btn,
+.submit-btn,
+.ex-st-btn {
+  transition: background-color 130ms cubic-bezier(0.2, 0, 0, 1),
+              border-color 130ms cubic-bezier(0.2, 0, 0, 1),
+              color 130ms cubic-bezier(0.2, 0, 0, 1),
+              transform 130ms cubic-bezier(0.2, 0, 0, 1);
+}
+.tab-btn:active,
+.score-btn:active,
+.sore-chip:active,
+.icon-btn:active,
+.submit-btn:active,
+.ex-st-btn:active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+  }
+}
 </style>
 </head>
 <body>
@@ -464,12 +506,15 @@ html, body {
 
     <!-- TAB 1: AM WELLNESS -->
     <section id="tab-wellness" class="slab sec">
-      <div class="sec-hdr">
-        <span>Morgen-Wellness</span>
-        <span style="display:flex;align-items:center;gap:6px;">
-          <span class="pill ok hidden" id="w-done-pill">✓ Heute gesendet</span>
-          <span class="pill num" id="w-score-pill">— / 25</span>
-        </span>
+      <div class="sec-hdr" style="align-items:flex-end;border-bottom:1.5px solid var(--border-subtle);padding-bottom:8px;">
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <span>Morgen-Wellness</span>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span class="pill ok hidden" id="w-done-pill">✓ Heute gesendet</span>
+            <span class="pill num" id="w-score-pill">— / 25</span>
+          </span>
+        </div>
+        <div class="tac-readout num" id="well-live-readout">—<span>/5</span></div>
       </div>
       <div id="w-rows" style="display:flex;flex-direction:column;gap:11px;"></div>
     </section>
@@ -1292,6 +1337,16 @@ html, body {
       pill.textContent = (sum || "—") + " / 25";
       pill.className = "pill num";
     }
+    var liveRead = document.getElementById("well-live-readout");
+    if (liveRead) {
+      var wKeys = ["sleep", "fatigue", "soreness", "stress", "mood"];
+      var filled = 0;
+      for (var wi = 0; wi < wKeys.length; wi++) {
+        if (state.wellness && Number(state.wellness[wKeys[wi]]) > 0) filled++;
+      }
+      var avgTxt = filled > 0 ? (sum / filled).toFixed(1) : "—";
+      liveRead.innerHTML = avgTxt + "<span>/5</span>";
+    }
   }
 
   function renderPlannedSessions() {
@@ -1668,11 +1723,23 @@ html, body {
         }
       }
 
+      var rpeEqCue = "";
+      var eqRepsM = /^(\d+)/.exec(String(ex.reps || ""));
+      var eqPctM = /([0-9]{2,3})\s*%/.exec(String(ex.load || ex.loadText || ""));
+      if (eqRepsM && eqPctM) {
+        var er = Math.min(10, Math.max(1, Number(eqRepsM[1])));
+        var ep = Number(eqPctM[1]);
+        var rpeTbl = { 10:[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9], 9:[95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7], 8:[92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0], 7:[89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68.0,65.3] };
+        var bK = 8, bD = 999;
+        [10,9,8,7].forEach(function(kk){ var df = Math.abs(rpeTbl[kk][er-1]-ep); if (df < bD) { bD = df; bK = kk; } });
+        if (bD <= 7) rpeEqCue = " · ≈ RPE " + bK + " (" + (10 - bK) + " RIR)";
+      }
+
       return '<div class="ex-card' + (st === "skipped" ? ' is-skipped' : (st !== "as_planned" ? ' is-override' : '')) + '">' +
         '<div class="ex-card-top">' +
           '<div style="min-width:0;flex:1;">' +
             '<div class="ex-card-title">' + (ex.block ? (esc(ex.block) + " · ") : "") + esc(effTitle) + swapHint + '</div>' +
-            '<div class="ex-card-soll num">' + esc(tr("trainTarget")) + ': ' + esc(sollTxt) + '</div>' +
+            '<div class="ex-card-soll num">' + esc(tr("trainTarget")) + ': ' + esc(sollTxt) + esc(rpeEqCue) + '</div>' +
             lastHintHtml +
             coachBadgeHtml +
           '</div>' +
@@ -1830,18 +1897,30 @@ html, body {
     try { localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); } catch (_e) {}
     renderQueueBanner();
   }
+  var _flushingQueue = false;
   function renderQueueBanner() {
     var q = loadQueue();
     var el = document.getElementById("queue-banner");
+    var txtEl = document.getElementById("queue-txt");
     if (!q.length || isDemo) { el.classList.add("hidden"); return; }
     el.classList.remove("hidden");
-    document.getElementById("queue-txt").textContent = q.length + " Eintrag in Warteschlange (offline gespeichert)";
+    var isEn = (state.lang === "en");
+    if (isEn) {
+      txtEl.textContent = q.length === 1
+        ? "1 check-in waiting for connection (saved offline)"
+        : (q.length + " check-ins waiting for connection (saved offline)");
+    } else {
+      txtEl.textContent = q.length === 1
+        ? "1 Check-In wartet auf Netz (offline gespeichert)"
+        : (q.length + " Check-Ins warten auf Netz (offline gespeichert)");
+    }
   }
 
   function flushQueue() {
-    if (isDemo) return;
+    if (isDemo || _flushingQueue) return;
     var q = loadQueue();
     if (!q.length) return;
+    _flushingQueue = true;
     var remaining = [];
     var tasks = q.map(function(item) {
       return fetch(apiUrl + "/submit", {
@@ -1854,7 +1933,12 @@ html, body {
         remaining.push(item);
       });
     });
-    Promise.all(tasks).then(function() { saveQueue(remaining); });
+    Promise.all(tasks).then(function() {
+      _flushingQueue = false;
+      saveQueue(remaining);
+    }).catch(function() {
+      _flushingQueue = false;
+    });
   }
 
   function downloadJsonFile(fileName, payload) {
@@ -2144,6 +2228,7 @@ html, body {
   loadRemoteConfig();
   flushQueue();
   window.addEventListener("online", flushQueue);
+  document.addEventListener("visibilitychange", function() { if (!document.hidden) flushQueue(); });
 })();
 </script>
 </body>
